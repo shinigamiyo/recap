@@ -2,12 +2,14 @@ import { For, Show, createEffect, createMemo, createSignal, createUniqueId, on, 
 import { Button } from "@kobalte/core/button";
 import { ChoiceStrip as Strip, Menu, SearchField } from "../controls";
 import { desk, Glyph, post } from "../bridge";
+import { Capture } from "./Day";
 import { Projects } from "../filters";
+import { ProjectMenu, contextProject, projectItems, meetings, editProject, projectsLocked } from "./ProjectActions";
 
 const filters = ["Все", "Без текста", "Без итогов", "Черновики"];
 const names = new Intl.Collator("ru", { numeric: true, sensitivity: "base" });
-const plural = new Intl.PluralRules("ru");
-const meetings = n => n+" "+({one:"встреча", few:"встречи"}[plural.select(n)] || "встреч");
+const clock = new Intl.DateTimeFormat("ru", {hour:"2-digit", minute:"2-digit"});
+const seconds = value => String(value || "0").split(":").reduce((n,part)=>n*60+Number(part),0);
 const date = new Intl.DateTimeFormat("ru", {day:"numeric", month:"short", year:"numeric"});
 
 // One set of gradients per SVG keeps the folded tab and paper visible in both themes.
@@ -41,7 +43,7 @@ function BlueFolder() {
 function Folders(p) {
   const [all, expand] = createSignal(false);
   const folders = createMemo(() => {
-    const groups = new Map();
+    const groups = new Map(desk().projects.map(name=>[name,{name,count:0,recent:0}]));
     for (const item of desk().items) {
       if (!item.project) continue;
       const name = item.project;
@@ -60,10 +62,13 @@ function Folders(p) {
     </div>
     <div class="archive-folders">
       <For each={all()?folders():folders().slice(0,3)}>{group =>
-        <Button class="archive-tile" title={group.name} onClick={()=>p.folder(group.name)}>
-          <div class="archive-cover"><BlueFolder/></div>
-          <strong>{group.name}</strong><small>{meetings(group.count)}</small>
-        </Button>
+        <div class="folderTile" onContextMenu={contextProject}>
+          <Button class="archive-tile" title={group.name} onClick={()=>p.folder(group.name)}>
+            <div class="archive-cover"><BlueFolder/></div>
+            <strong>{group.name}</strong><small>{meetings(group.count)}</small>
+          </Button>
+          <ProjectMenu name={group.name}/>
+        </div>
       }</For>
     </div>
   </Show>;
@@ -74,11 +79,10 @@ function Project(p) {
   const decisions = () => desk().decided || [];
   const review = () => desk().team?.reviews.find(r=>r.project===desk().project && r.status==="draft");
   createEffect(on(()=>desk().project,()=>expand(false)));
-  return <>
-    <Show when={decisions().length || review()}>
-      <div class="archive-note">Решения прошлых встреч　·　На этом Mac</div>
-    </Show>
+  return <Show when={decisions().length || review()}>
+    <div class="projectHighlights">
     <Show when={decisions().length}>
+      <div class="projectDecisions">
       <div class="archive-label">О чём договорились
         <Show when={decisions().length>2}>
           <Button aria-expanded={all()} onClick={()=>expand(!all())}>{all()?"Свернуть":"Все решения ("+decisions().length+")"}</Button>
@@ -89,6 +93,7 @@ function Project(p) {
           <span><small>{item.date}　·　{item.title}</small>{item.text}</span><Glyph name="arrow-up-right"/>
         </Button>
       }</For>
+      </div>
     </Show>
     <Show when={review()}>{r=>
       <div class="archive-review"><Glyph name="file-pen-line"/>
@@ -96,7 +101,8 @@ function Project(p) {
         <Button class="outline" onClick={()=>p.open(r().id)}><Glyph name="arrow-right"/>Проверить</Button>
       </div>
     }</Show>
-  </>;
+    </div>
+  </Show>;
 }
 
 function Row(p) {
@@ -113,10 +119,12 @@ function Row(p) {
         <span class="archive-symbol" classList={{warn:item.warning}} aria-label={item.warning?"Есть предупреждение":undefined}>
           <Glyph name={item.warning?"triangle-alert":item.audio?"audio-lines":"file-text"}/>
         </span>
-        <span><b>{item.title}</b><small>{[item.project,item.duration!=="00:00"&&item.duration].filter(Boolean).join("  ·  ")}</small></span>
+        <span><b>{item.title}</b><small><span class="rowProject">{item.project}</span><Show when={item.duration && item.duration!=="00:00"}><span class="rowDuration">{item.project?"  ·  ":""}{item.duration}</span></Show></small></span>
       </span>
-      <span>{when}</span>
-      <span class="archive-status" title={item.status}>{item.status}</span>
+      <span class="archive-date">{when}<Show when={item.created}><span class="archive-time"> · {clock.format(item.created)}</span></Show></span>
+      <span class="archive-project" title={item.project}>{item.project || "Без проекта"}</span>
+      <span class="archive-duration">{item.duration && item.duration!=="00:00" ? item.duration : "—"}</span>
+      <span class="archive-status" classList={{attention:item.warning, ready:item.status==="Итоги готовы"}} title={item.status}>{item.status}</span>
     </Button>
     <Menu class="archive-actions" label={"Действия · "+item.title} items={[
       ["Открыть встречу",open,false,"arrow-up-right"],
@@ -137,7 +145,8 @@ export function Library(p) {
   const active = ()=>desk().filter!=="Все" || !!query().trim();
   const rows = createMemo(()=>{
     const {key,direction} = sort();
-    return [...desk().items].sort((a,b)=>direction*(key==="created" ? a.created-b.created : names.compare(a[key],b[key])));
+    return [...desk().items].sort((a,b)=>direction*(key==="created" ? a.created-b.created :
+      key==="duration" ? seconds(a.duration)-seconds(b.duration) : names.compare(a[key] || "",b[key] || "")));
   });
   let page, pending, requestedQuery;
   onCleanup(()=>p.searchRef?.(null));
@@ -187,20 +196,23 @@ export function Library(p) {
   }
   function heading([key,label]) {
     const sorted=()=>sort().key===key;
-    return <Button classList={{ascending:sorted()&&sort().direction===1}}
+    return <Button class={"sort-"+key} classList={{ascending:sorted()&&sort().direction===1}}
       aria-label={label+(sorted()?(sort().direction===1?" по возрастанию":" по убыванию"):"")}
       onClick={()=>order({key,direction:sorted()?-sort().direction:key==="created"?-1:1})}>
       {label}<Show when={sorted()}><Glyph name="chevron-down"/></Show>
     </Button>;
   }
-  return <section ref={page} class="archive" aria-label="Библиотека встреч">
+  return <section ref={page} class="archive" classList={{"in-project":!!desk().project}} aria-label="Библиотека встреч">
     <Show when={desk().project}>
       <Button class="archive-back" onClick={()=>p.folder("")}><Glyph name="arrow-left"/>Все встречи</Button>
     </Show>
     <div class="archive-top">
       <h1 title={desk().project}>{desk().project || "Все встречи"}</h1>
-      <Button class="outline" disabled={desk().busy} onClick={()=>post("import")}><Glyph name="arrow-down-to-line"/>Импорт записи</Button>
+      <Capture/>
       <Menu class="archive-more" label="Действия с библиотекой" items={[
+        ...(desk().project ? projectItems(desk().project) : [
+          ["Новый проект…",()=>editProject("create"),projectsLocked(),"plus"]
+        ]),
         ["Мои обещания",()=>post("commitments"),desk().busy,"list-checks"],
         ["Обновления агентам"+(desk().updates?" · "+desk().updates:""),()=>post("updates"),desk().busy,"bell"],
         ["Веб-кабинет всех встреч…",()=>post("archive","web"),desk().busy || !desk().total,"file-text"],
@@ -213,7 +225,7 @@ export function Library(p) {
       </div>
     </Show>
     <Show when={!active() && !desk().query.trim()}>
-      <Show when={desk().project} fallback={<Folders folder={p.folder}/>}>
+      <Show when={desk().project} fallback={<Show when={grid()}><Folders folder={p.folder}/></Show>}>
         <Project open={p.open}/>
       </Show>
     </Show>
@@ -230,9 +242,18 @@ export function Library(p) {
         <Button onClick={reset}>Сбросить фильтры <Glyph name="x"/></Button>
       </div>
     </Show>
-    <Show when={rows().length} fallback={<div class="archive-empty">{desk().total?"Совпадений нет":"Здесь появятся записи встреч"}</div>}>
+    <Show when={rows().length} fallback={
+      <Show when={desk().project && !active()} fallback={<div class="archive-empty">{desk().total?"Совпадений нет":"Здесь появятся записи встреч"}</div>}>
+        <div class="folderEmpty">
+          <BlueFolder/>
+          <b>В этом проекте пока нет встреч</b>
+          <span>Начните новую запись или добавьте готовый файл.</span>
+          <Button class="outline" disabled={desk().busy} onClick={()=>post("import")}><Glyph name="arrow-down-to-line"/>Импортировать запись</Button>
+        </div>
+      </Show>
+    }>
       <Show when={!grid()}>
-        <div class="archive-head"><For each={[["title","Встреча"],["created","Дата"],["status","Статус"]]}>{heading}</For></div>
+        <div class="archive-head"><For each={[["title","Встреча"],["created","Дата"],["project","Проект"],["duration","Длительность"],["status","Статус"]]}>{heading}</For></div>
       </Show>
       <div class="archive-rows" classList={{"archive-grid":grid()}} onKeyDown={move}>
         <For each={rows()}>{item=><Row item={item} open={p.open}/>}</For>

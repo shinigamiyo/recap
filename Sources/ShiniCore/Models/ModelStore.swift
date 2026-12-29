@@ -48,11 +48,14 @@ struct PackStorage {
     var folder: URL { base.appendingPathComponent(rawValue, isDirectory: true) }
     package var exists: Bool { FileManager.default.fileExists(atPath: folder.path) }
 
-    package var available: Bool {
-        guard (try? String(contentsOf: folder.appendingPathComponent("revision"), encoding: .utf8)) == version
-        else { return false }
+    package var available: Bool { available(in: base) }
+
+    /// Check a known model directory without ever changing where install/trash write.
+    func available(in models: URL) -> Bool {
+        let marker = models.appendingPathComponent(rawValue).appendingPathComponent("revision")
+        guard (try? String(contentsOf: marker, encoding: .utf8)) == version else { return false }
         return sources.allSatisfy { source in
-            let root = base.appendingPathComponent(source.destination)
+            let root = models.appendingPathComponent(source.destination)
             return source.files.allSatisfy { file in
                 let url = root.appendingPathComponent(file.path)
                 guard let info = try? url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey]),

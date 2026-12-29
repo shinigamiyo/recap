@@ -15,11 +15,11 @@ enum Appearance: String, CaseIterable {
 }
 
 extension Paper {
-    static let page = adaptive(0xffffff, 0x1d1e22)
-    static let rail = adaptive(0xf6f7fa, 0x16171b)
-    static let line = adaptive(0xe4e6ed, 0x34363e)
-    static let muted = adaptive(0x606778, 0xadb4c3)
-    static let selected = adaptive(0xe6edff, 0x273450)
+    static let page = adaptive(0xffffff, 0x18191c)
+    static let rail = adaptive(0xf6f8fb, 0x111214)
+    static let line = adaptive(0xe5e8ee, 0x303136)
+    static let muted = adaptive(0x626c7d, 0xabafba)
+    static let selected = adaptive(0xe3edff, 0x22334c)
 
     private static func adaptive(_ light: Int, _ dark: Int) -> Color {
         Color(nsColor: NSColor(name: nil) { appearance in

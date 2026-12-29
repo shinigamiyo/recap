@@ -519,7 +519,7 @@ private struct RunningTranscript: View {
             HStack {
                 Text("Расшифровка").font(.system(size: 20, weight: .semibold))
                 Spacer()
-                Text(paused ? "Пауза" : draft.enabled ? "Сейчас" : "Выключена")
+                Text(paused ? "Пауза" : draft.enabled ? "Сейчас" : draft.waitingForStop ? "После встречи" : "Выключена")
                     .font(.system(size: 13)).foregroundStyle(Paper.muted)
             }
             recognition
@@ -550,7 +550,7 @@ private struct RunningTranscript: View {
         if model.mode == .closing { Text("Сохраняем последние фразы…") }
         else if !draft.enabled && draft.cloud { CloudConsent(model: model, draft: draft) }
         else if !draft.enabled, let choice = draft.choice {
-            Button("Показать реплики · " + choice.title) { draft.start(model) }
+            Button((draft.waitingForStop ? "Начать сейчас · " : "Показать реплики · ") + choice.title) { draft.start(model) }
                 .buttonStyle(ActionKey()).disabled(!model.recording)
             if draft.status.hasPrefix("Черновик недоступен") { Text(draft.status).foregroundStyle(Paper.muted) }
         } else {

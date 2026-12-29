@@ -1,5 +1,6 @@
 import { Rail, Day, badge } from "./studio/Day";
 import { Library } from "./studio/Library";
+import { ProjectDialogs } from "./studio/ProjectActions";
 import { Queue, Recap } from "./studio/Review";
 import { createSignal, createMemo, createEffect, For, Show, onMount, onCleanup, untrack } from "solid-js";
 import { Button } from "@kobalte/core/button";
@@ -13,6 +14,7 @@ import { Glyph, desk, state, post } from "./bridge";
 
 const page = () => desk().page;
 const prefs = () => desk().settings;
+const [chatOpen, openChat] = createSignal(false);
 const [panel, setPanel] = createSignal("");
 const [settings, configure] = createSignal("");
 const [target, focusLine] = createSignal("");
@@ -34,6 +36,7 @@ function clearFilters() {
   filterPerson(""); find(""); showSearch(false);
 }
 function reveal(line) {
+  if ((document.querySelector(".canvas")?.clientWidth || 0) < 910) openChat(false);
   clearFilters();
   if (!page().lines.some(l => l.id === line)) post("reading", "Обе дорожки");
   navigate("Транскрипция");
@@ -78,14 +81,21 @@ function filteredLines() {
 function Header(p) {
   const [editing, edit] = createSignal(false);
   let title;
-  const tabs=()=>[page().overview && "Итоги","Заметки","Расшифровка"].filter(Boolean);
+  const tabs=()=>[page().overview && "Итоги","Расшифровка","Заметки"].filter(Boolean);
+  const speakers=createMemo(()=>Array.from(new Map(page().lines.map(l=>[l.key,l.name])).values()).filter(Boolean));
+  const toggleChat=()=>{
+    openChat(true);
+    post("panel","chat");
+    queueMicrotask(()=>document.querySelector(".assistantPane textarea")?.focus());
+  };
   return <>
     <div class="docTop">
       <Button class="subtle" onClick={p.back}><Glyph name="arrow-left"/>{p.from}</Button>
+      <Show when={page().project}><span class="crumb"><Glyph name="chevron-right"/><Glyph name="folder"/><span class="cut">{page().project}</span></span></Show>
       <div class="spacer"/>
-      <Button class="outline" aria-pressed={panel()==="chat"} onClick={()=>navigate(panel()==="chat"?(page().overview?"Итоги":"Транскрипция"):"chat")}>
-        <Glyph name="sparkles"/>{panel()==="chat"?"Закрыть чат":"Спросить ИИ"}
-      </Button>
+      <Show when={!chatOpen()}><Button class="outline askShini" onClick={toggleChat}>
+        <Glyph name="sparkles"/>Спросить Shini
+      </Button></Show>
       <MeetingMenu/>
     </div>
     <div class="meetingHeading">
@@ -98,7 +108,15 @@ function Header(p) {
               if(e.key==="Enter" && !desk().busy && e.currentTarget.value.trim()){post("title",e.currentTarget.value);edit(false)}
             }}/>
         </Show>
-        <div class="date">{[page().date,page().source,page().seconds?Math.ceil(page().seconds/60)+" мин":null,page().project].filter(Boolean).join("　·　")}</div>
+        <div class="date">
+          <span><Glyph name="calendar-days"/>{page().date}</span>
+          <Show when={page().seconds}><span><Glyph name="clock"/>{page().duration}</span></Show>
+          <Show when={page().source}><span><Glyph name={page().both?"video":"mic"}/>{page().source}</span></Show>
+          <Show when={speakers().length}><span class="speakerSet" title={speakers().join(", ")} aria-label={speakers().join(", ")}>
+            <For each={speakers().slice(0,4)}>{name=><span class="initial" data-owner={name==="Я"?"self":"team"}>{name.trim().charAt(0).toUpperCase()}</span>}</For>
+            <Show when={speakers().length>4}><span class="initial">+{speakers().length-4}</span></Show>
+          </span></Show>
+        </div>
       </div>
     </div>
     <div class="docTabs">
@@ -117,7 +135,7 @@ function Header(p) {
           onClick={()=>panel()==="Итоги"?post("copyRecap"):post("copyLines",filteredLines().map(l=>l.id).join(","))}/>
       </Show>
     </div>
-    <Show when={page().hit && panel()!=="chat"}><Button class="link snippet" onClick={()=>reveal(page().hit)}>В расшифровке · {page().snippet}</Button></Show>
+    <Show when={page().hit && panel()!=="Транскрипция"}><Button class="link snippet" onClick={()=>reveal(page().hit)}>В расшифровке · {page().snippet}</Button></Show>
   </>;
 }
 
@@ -141,7 +159,6 @@ function Transcript() {
     <Show when={searching()}><input class="lineQuery" placeholder="Найти слова или имя" value={term()} onInput={e=>find(e.currentTarget.value)}
       onKeyDown={e=>{if(e.key==="Escape"){find("");showSearch(false)}}}/></Show>
     <div class="scroll">
-      <Show when={page().notes}><details><summary>Мои заметки</summary><p>{page().notes}</p></details></Show>
       <Show when={!shown().length}><p>{page().count?"Нет подходящих реплик":page().audio?"Пока нет текста. Проверьте запись в плеере.":"Нет звука и расшифровки."}</p></Show>
       <For each={shown()}>{(l,i)=>{
         const starts = () => {
@@ -179,19 +196,12 @@ function Transcript() {
 }
 
 function Document(p) {
-  return <div class="paper">
+  return <div class="pageSplit" classList={{withChat:chatOpen()}}><div class="paper">
     <Header back={p.back} from={p.from}/>
-    <Show when={page().warnings.length && panel()!=="chat"}>
+    <Show when={page().warnings.length}>
       <details class="warning"><summary>Проверить запись · {page().warnings.length}</summary>
         <p>{page().warnings.join("\n")}</p><Button onClick={()=>post("access")}>Проверить доступ</Button>
       </details>
-    </Show>
-    <Show when={panel()==="chat"}>
-      <div class="tools">
-        <Strip label="Контекст" items={["Встреча","Проект"]} active={state().project?"Проект":"Встреча"} choose={v=>post("scope",v==="Проект"?"project":"meeting")}/>
-        <Show when={state().project}><small>{page().project}</small></Show>
-      </div>
-      <p.chat/>
     </Show>
     <Show when={panel()==="Транскрипция"}><Transcript/></Show>
     <Show when={panel()==="Итоги" && desk().team.review}><Recap reveal={reveal}/></Show>
@@ -204,7 +214,20 @@ function Document(p) {
         <p>{item.text}</p><Show when={item.line}><Button class="link" onClick={()=>reveal(item.line)}>К реплике</Button></Show>
       </div>}</For>
     </div></Show>
-    <Show when={page().audio && panel()!=="chat"}><Player/></Show>
+    <Show when={page().audio}><Player/></Show>
+  </div>
+  <Show when={chatOpen()}>
+    <div class="assistantPane" role="complementary" aria-label="Чат с Shini">
+      <div class="chatHeading"><Glyph name="sparkles"/>Спросить Shini<div class="spacer"/>
+        <IconButton label="Закрыть чат" icon="x" onClick={()=>{openChat(false);post("panel",panel())}}/>
+      </div>
+      <Show when={page().project}>
+        <Strip label="Контекст" items={["Встреча","Проект"]} active={state().project?"Проект":"Встреча"} choose={v=>post("scope",v==="Проект"?"project":"meeting")}/>
+        <Show when={state().project}><small class="chatProject">{page().project}</small></Show>
+      </Show>
+      <p.chat/>
+    </div>
+  </Show>
   </div>;
 }
 
@@ -231,11 +254,11 @@ export function Workspace(p) {
   const compact=()=>size()<=945;
   function toggle() { if(compact())expand(!drawer());else collapse(!small()); }
   function showRoute(name,project="") {
-    configure("");go(name);expand(false);
+    configure("");go(name);expand(false);openChat(false);
     post("panel","home");
     post("projectView",project);
   }
-  function leave() { post("panel","home");go(from()); }
+  function leave() { openChat(false);post("panel","home");go(from()); }
   function folder(project) { showRoute("Все встречи",project); }
   function open(id,line="") { post("openItem",id+"|"+line); }
   function focusSearch() {
@@ -252,6 +275,7 @@ export function Workspace(p) {
     const d=desk(), m=d.page;
     untrack(()=>{
       if(previous!==m?.id || overview!==m?.overview){
+        if(previous!==m?.id) openChat(false);
         previous=m?.id;overview=m?.overview;
         clearFilters();focusLine("");
         setPanel(m?.overview?"Итоги":"Транскрипция");
@@ -265,7 +289,7 @@ export function Workspace(p) {
         else if(d.anchor && m) {
           if(route()!=="meeting")back(route());
           expand(false);go("meeting");
-          if(d.anchor==="open")navigate(m.overview?"Итоги":"Транскрипция");
+          if(d.anchor==="open"){openChat(false);clearFilters();focusLine("");navigate(m.overview?"Итоги":"Транскрипция")}
           else reveal(d.anchor);
         }
       }
@@ -273,11 +297,12 @@ export function Workspace(p) {
     });
   });
   const hotkey=e=>{
-    if(document.querySelector("dialog[open]"))return;
-    if(e.metaKey && ["k","f"].includes(e.key.toLowerCase())){e.preventDefault();focusSearch()}
+    if(document.querySelector("dialog[open],.folderDialog"))return;
+    if((e.metaKey || (desk().demo && e.ctrlKey)) && ["KeyK","KeyF"].includes(e.code)){e.preventDefault();focusSearch()}
     if(!e.defaultPrevented && e.key==="Escape" && !document.querySelector(".surface")){
       if(drawer())expand(false);
       else if(settings())navigate(panel());
+      else if(chatOpen()){openChat(false);post("panel",panel())}
       else if(route()==="meeting" && !e.target.closest("input,textarea,[contenteditable]"))leave();
     }
   };
@@ -285,10 +310,11 @@ export function Workspace(p) {
   onMount(()=>{window.addEventListener("keydown",hotkey);window.addEventListener("resize",measure)});
   onCleanup(()=>{window.removeEventListener("keydown",hotkey);window.removeEventListener("resize",measure)});
   return <div class="workspace studio" classList={{configuring:!!settings(),folded:small()||compact(),drawer:drawer()}}>
+    <ProjectDialogs folder={folder}/>
     <Show when={!settings()} fallback={<Settings section={settings()} choose={configure} close={()=>navigate(panel())}/>}>
       <Show when={drawer()}><button class="railScrim" onClick={()=>expand(false)} aria-label="Закрыть меню"/></Show>
       <Show when={!(compact()||small()) || drawer()}>
-        <Rail route={route()} toggle={toggle} search={focusSearch} go={showRoute} folder={folder} options={()=>{expand(false);options()}}/>
+        <Rail route={route()} open={open} toggle={toggle} search={focusSearch} go={showRoute} folder={folder} options={()=>{expand(false);options()}}/>
       </Show>
       <div class="canvas" inert={drawer()?true:undefined}>
         <Show when={small()||compact()}><IconButton class="unfold" label="Показать меню" icon="panel-left" onClick={toggle}/></Show>

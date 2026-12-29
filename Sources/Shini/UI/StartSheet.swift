@@ -114,8 +114,9 @@ struct StartSheet: View {
                         VStack(spacing: 10) {
                             TextField("Название по дате и времени", text: $title)
                             ProjectField(model: model, text: $project)
-                            if !model.meetings.isEmpty {
-                                ProjectBriefView(model: model, project: project.clean.isEmpty ? "Личное" : project.clean)
+                            let name = project.clean.isEmpty ? model.projects.defaultName : project.clean
+                            if !model.meetings.isEmpty && !name.isEmpty {
+                                ProjectBriefView(model: model, project: name)
                             }
                         }.textFieldStyle(.roundedBorder).padding(4)
                     }.foregroundStyle(Paper.muted)

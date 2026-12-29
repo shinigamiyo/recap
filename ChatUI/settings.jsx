@@ -12,7 +12,7 @@ const sections = [
     ["Боковая панель", "panel-right", "заметки слева справа скрывать", "Положение на экране"]
   ]],
   ["Обработка встреч", [
-    ["Транскрипция", "audio-waveform", "речь текст распознавание язык модель whisper parakeet скачать", "Язык и проверка модели"],
+    ["Транскрипция", "audio-waveform", "речь текст распознавание язык модель whisper parakeet tinyasr tiny asr telegram телеграм скачать", "Язык и проверка модели"],
     ["Голоса", "users", "спикеры участники собеседники разделение speakerkit fluidaudio pyannote whisperx время слов запомнить голос память знакомые голоса профили имена сравнение", "Модели и сохранённые голоса"],
     ["Итоги встречи", "sparkles", "стиль шаблон модель конспект резюме openai скачать qwen", "Стиль итогов и подключение"],
     ["Модели чата", "message-circle", "ии ответы порядок видимость openai скачать qwen gpt", "Установка и порядок моделей"],
@@ -30,6 +30,7 @@ const routes = [
 ];
 const island = [
   ["Показывать островок","island"], ["Показывать без записи","idle"],
+  ["Под строкой меню даже на Mac с вырезом","floatingIsland"],
   ["На других экранах","external"], ["Последняя реплика при наведении","showText"],
   ["Итоги после встречи","showResult"], ["Отклик трекпада","haptics"]
 ];
@@ -71,7 +72,7 @@ function General(p) {
     </div>
     <h3>Расписание и итоги</h3>
     <div class="rowGroup">
-      <RowStyle name="Календари на Mac" hint="Включая подключённый Google Календарь" icon="calendar-days" go={()=>post("agenda")} external disabled={desk().busy}/>
+      <RowStyle name="Календари" hint="Подключить Google или выбрать календари Mac" icon="calendar-days" go={()=>post("agenda")} external disabled={desk().busy}/>
       <Toggle label="Напомнить за две минуты" hint="В окне Shini перед встречей из календаря" checked={desk().reminders} change={()=>post("agendaReminders")}/>
       <Toggle label="Готовить итоги после записи" hint="При наличии установленных локальных моделей речи и текста. Без отправки в облако." checked={desk().autoReview} change={()=>post("autoLocalReview")} disabled={desk().busy}/>
     </div>
@@ -161,7 +162,7 @@ export function Settings(p) {
     <div class="settingsNav" onKeyDown={e => {
       if(e.key==="Escape" && query()) { e.stopPropagation(); search(""); }
     }}>
-      <Button class="back" onClick={p.close}><Glyph name="arrow-left"/>К встречам</Button>
+      <Button class="back" onClick={p.close}><Glyph name="arrow-left"/>Назад</Button>
       <div class="prefsSearch"><SearchField label="Поиск настроек" value={query()} change={search} hint="⌘F"
         accept={() => { if (query() && matches().length) go(matches()[0][0]); }}/></div>
       <nav aria-label="Настройки">
@@ -175,13 +176,18 @@ export function Settings(p) {
         }</For>
         <Show when={!matches().length}><div class="blank">Ничего не найдено</div></Show>
       </nav>
-      <small>Shini {prefs().version}</small>
+      <small>Shini Light {prefs().version}</small>
     </div>
     <div class="prefsPage" ref={page}>
       <div class="prefsInner">
         <h1 tabindex="-1">{p.section}</h1>
         <Show when={p.section === "Приложение"} fallback={<>
           <Show when={p.section === "Островок"}>
+            <Show when={!desk().demo}>
+              <div class="rowGroup"><RowStyle name="Попробовать островок" hint="Метки и пауза без записи звука · ⌥⌘I" icon="play"
+                go={()=>post("islandDemo")} disabled={desk().busy}/></div>
+              <p>Наведите курсор, чтобы увидеть действия. Плавающий островок можно перетащить за верхнюю строку.</p>
+            </Show>
             <Switches rows={island}/>
             <h3>Звонки</h3><Switches rows={[["Предлагать запись звонков","suggest"]]}/>
           </Show>
@@ -192,6 +198,14 @@ export function Settings(p) {
                 <b>{prefs()[key+"Title"]}</b></div>
             </div>
             <Show when={key !== "speech" || prefs().speechAvailable} fallback={<p>Для локальной расшифровки нужен модуль распознавания речи.</p>}>
+              <Show when={key === "speech" && prefs().localSpeech && !desk().demo}>
+                <div class="rowGroup">
+                  <Toggle label="Расшифровать после встречи"
+                    hint="Пока идёт запись, модель не загружается. Реплики можно включить вручную в любой момент."
+                    checked={prefs().transcribeAfterStop} disabled={desk().busy}
+                    change={() => post("toggle", "transcribeAfterStop")}/>
+                </div>
+              </Show>
               <Catalog speech={key==="speech"} summary={key==="summary"} open={go}/>
             </Show>
           </>}</Show>

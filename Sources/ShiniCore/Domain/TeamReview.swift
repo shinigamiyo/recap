@@ -33,7 +33,7 @@ package struct TeamIndex {
         self.incomplete = incomplete
         var topics = [Key: UUID]()
         for row in ledger.records where row.decision.review == .draft || ledger.current(row.decision) {
-            let key = Key(project: row.project.key, topic: row.topic.key)
+            let key = Key(project: row.decisionScope, topic: row.topic.key)
             if let other = topics.updateValue(row.id, forKey: key) {
                 conflicts.insert(row.id)
                 conflicts.insert(other)

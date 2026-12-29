@@ -1,9 +1,10 @@
-import { createSignal, createMemo, For, Show } from "solid-js";
+import { createSignal, createMemo, For, Show, onMount } from "solid-js";
 import { Button } from "@kobalte/core/button";
 import { ChoiceStrip, Menu, SearchField, Toggle } from "./controls";
 import { desk, state, post, Glyph } from "./bridge";
 
 const prefs = () => desk().settings;
+const tinyLanguages = { ru: "Русский", en: "Английский", uk: "Украинский", "": "Авто" };
 const price = n => n.toLocaleString("ru-RU", {maximumFractionDigits: 4}) + " $";
 
 function detail(model) {
@@ -11,6 +12,10 @@ function detail(model) {
     return model.rate ? "≈ " + price(model.rate[0]) + " вход · " + price(model.rate[1]) + " выход за 1 млн токенов"
       : "Платно · цена неизвестна";
   }
+  if (model.bundled) return model.ready
+    ? "Встроена · " + model.size + " · Русский, английский, украинский"
+    : "Нет файлов в приложении. Проверьте копию Studio.";
+  if (model.sharedBy) return "Найдена в " + model.sharedBy + " · " + model.size + " · Без загрузки";
   if (model.repair) return model.size + " · Нужна проверка";
   if (!model.size) return model.detail;
   return [model.size, model.ready ? (model.shared ? "Уже на Mac" : "Установлена") : "Для загрузки", model.detail]
@@ -18,6 +23,7 @@ function detail(model) {
 }
 
 export function Catalog(p) {
+  onMount(() => { if (p.speech && !desk().demo) post("refreshSpeech"); });
   const [query, search] = createSignal("");
   const [organize, manage] = createSignal(false);
   const current = () => p.summary ? prefs().summary : prefs().current;
@@ -31,7 +37,8 @@ export function Catalog(p) {
   const purpose = () => p.speech ? "Транскрипция" : p.summary ? "Итоги встречи" : "Модели чата";
   function select(m) {
     if (m.repair) post("configure", purpose());
-    else post(p.speech ? "speechModel" : p.summary ? "summaryModel" : "chatModel", m.id);
+    else if (p.speech) post(m.ready || desk().demo ? "speechModel" : "downloadSpeechModel", m.id);
+    else post(p.summary ? "summaryModel" : "chatModel", m.id);
     p.close?.();
   }
 
@@ -55,6 +62,17 @@ export function Catalog(p) {
         <Show when={!p.close}><Button class="link" onClick={() => p.open("Ключ OpenAI")}>Ключ</Button></Show>
       </div>
     </Show>
+    <Show when={p.speech && choices().some(m => m.id === "tinyASR" && m.active && m.ready)}>
+      <div class="catalogHead">
+        <span>Язык TinyASR</span>
+        <ChoiceStrip label="Язык TinyASR" items={Object.values(tinyLanguages)}
+          active={tinyLanguages[prefs().tinyASRLanguage]} disabled={state().locked}
+          choose={label => post("tinyASRLanguage", Object.keys(tinyLanguages).find(code => tinyLanguages[code] === label))}/>
+      </div>
+      <Show when={prefs().tinyASRLanguage === ""}>
+        <small>Для каждого фрагмента TinyASR определяет один язык. Если встреча на русском, выберите «Русский» для большей точности.</small>
+      </Show>
+    </Show>
     <Show when={choices().length > 3 || query()}>
       <SearchField label="Найти модель" value={query()} change={search}/>
     </Show>
@@ -66,15 +84,17 @@ export function Catalog(p) {
         const title = () => row().title || row().name;
         const chosen = () => p.speech ? row().active : current() === id;
         const ready = () => chosen() && row().ready;
+        const action = () => row().repair ? "Проверить" : !row().ready ? "Скачать и выбрать" :
+          row().sharedBy ? "Использовать" : "Выбрать";
         return <Show when={row()}>
           <Show when={organize()} fallback={
             <div class="modelPick" classList={{selectedModel:ready()}}>
               <span class="modelInfo"><b>{title()}</b><small>{detail(row())}</small></span>
               <Show when={!ready()} fallback={<span class="selectAction"><Glyph name="check"/>Выбрана</span>}>
                 <Button class="selectAction" disabled={state().locked}
-                  aria-label={(row().repair ? "Проверить " : row().ready ? "Выбрать " : "Скачать и выбрать ") + title()}
+                  aria-label={action() + " " + title()}
                   onClick={() => select(row())}>
-                  {row().repair ? "Проверить" : row().ready ? "Выбрать" : "Скачать и выбрать"}
+                  {action()}
                 </Button>
               </Show>
             </div>}>

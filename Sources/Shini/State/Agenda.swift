@@ -9,7 +9,7 @@ extension Meeting {
     }
 }
 
-struct Appointment: Identifiable {
+struct Appointment: Identifiable, Equatable {
     let id: String
     let time: Date
     let title: String
@@ -27,8 +27,8 @@ struct Appointment: Identifiable {
     }
 
     var clock: String {
-        time.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute()) + " – " +
-        end.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute())
+        time.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)) + " – " +
+        end.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }
 
     // Only the native sheet handles call URLs and opens them after a click.
@@ -75,7 +75,14 @@ final class Agenda: ObservableObject {
     func refresh(_ day: Date, onlySelected: Bool = false) {
         let keys = Set(UserDefaults.standard.stringArray(forKey: selectionKey) ?? [])
         if onlySelected && keys.isEmpty && selected.isEmpty && items.isEmpty && calendars.isEmpty { return }
-        version = UUID()
+        // The workspace bridge sends the entire visible document for each
+        // new version. A reminder tick with identical events needs no reload.
+        let previous = items
+        let wasReady = connected && calendars.contains { selected.contains($0.calendarIdentifier) }
+        defer {
+            let ready = connected && calendars.contains { selected.contains($0.calendarIdentifier) }
+            if !onlySelected || ready != wasReady || items != previous { version = UUID() }
+        }
         selected = keys
         problem = nil
         items = []

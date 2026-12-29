@@ -1,13 +1,32 @@
 import Foundation
 
-/// Each repository is pinned. Alternate exports installed by OpenBot have their
-/// own manifests and are never treated as files that Shini owns.
+/// Each export is pinned. Discovery may borrow read access to a compatible
+/// speech pack, but install/trash only operate inside this app's profile.
 package enum SpeechModel: String, CaseIterable, Codable, Identifiable {
-    case parakeet, turbo, small, base, tiny
+    case parakeet, tinyASR, turbo, small, base, tiny
+
+    package static var allCases: [SpeechModel] {
+        AppProfile.isStudio ? [.parakeet, .tinyASR, .turbo, .small, .base, .tiny] : [.parakeet, .turbo, .small, .base, .tiny]
+    }
+
+    // Only the Studio bundle includes these read-only assets. Their order
+    // matches the ShiniTinyASR command line, including the optional detector.
+    private static let tinyAssets = [
+        Asset("en-ru-uk.tzf", 38257705, "78ab8bfdf294829dcc804ec9403283bb9ce4e69483ea59812c49ea5934b7ee69"),
+        Asset("silero_vad.onnx", 2204103, "f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31"),
+        Asset("tinylid.bin", 4443098, "fd4535843d26625a3267b5ca269e145007c62188da718672930bb409653e64bc")
+    ]
+    package var bundled: Bool { self == .tinyASR }
+    var executable: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers")
+            .appendingPathComponent(self == .tinyASR ? "ShiniTinyASR" : "ShiniSpeech")
+    }
+
     package var id: String { rawValue }
     package var title: String {
         switch self {
         case .parakeet: return "Parakeet TDT 0.6B v3"
+        case .tinyASR: return "TinyASR · Telegram"
         case .turbo: return "Whisper Large v3 Turbo"
         case .small: return "Whisper Small"
         case .base: return "Whisper Base"
@@ -46,7 +65,7 @@ package enum SpeechModel: String, CaseIterable, Codable, Identifiable {
             revision = "65176e2deb88badc814a94058666cadccc29b61c"
             encoder = Asset("tiny-encoder.int8.onnx", 12937772, "d24fb083ae3b1041fc24e97971d60e280c9342201fbb67b0ab428a8b4a51a434")
             decoder = Asset("tiny-decoder.int8.onnx", 89855401, "d2fece8dd42771f1df975c6c0445770d0c292bf7547c2cae04a6c0cc57540925")
-        case .parakeet: preconditionFailure()
+        case .parakeet, .tinyASR: preconditionFailure()
         }
         return ModelSource(repository: "csukuangfj/sherpa-onnx-whisper-" + rawValue,
             revision: revision, prefix: "", destination: path, files: [encoder, decoder,
@@ -69,30 +88,64 @@ package enum SpeechModel: String, CaseIterable, Codable, Identifiable {
     }
 
     private var store: PackStorage { PackStorage(rawValue: source.destination, sources: [source]) }
-    package var bytes: Int64 { store.bytes }
-    package var owned: Bool { store.exists }
-    package var installed: Bool { store.available }
-    package var shared: Bool {
-        guard let (folder, assets) = external else { return false }
-        return assets.allSatisfy {
-            let attrs = try? folder.appendingPathComponent($0.path).resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-            return attrs?.isRegularFile == true && attrs?.fileSize == Int($0.size)
+    package var bytes: Int64 { bundled ? Self.tinyAssets.reduce(0) { $0 + $1.size } : store.bytes }
+    package var owned: Bool { !bundled && store.exists }
+    package var installed: Bool { bundled ? ready : store.available }
+    package struct Location {
+        package let sharedBy: String?
+        fileprivate let folder: URL
+        fileprivate let assets: [Asset]
+    }
+
+    /// Keep discovery cheap for the catalogue. Activation and transcription
+    /// both verify the pinned file digests before invoking the speech helper.
+    package var location: Location? {
+        if bundled {
+            let folder = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/TinyASR")
+            guard AppProfile.isStudio, FileManager.default.isExecutableFile(atPath: executable.path),
+                  Self.present(Self.tinyAssets, at: folder) else { return nil }
+            return Location(sharedBy: nil, folder: folder, assets: Self.tinyAssets)
+        }
+        let pack = store
+        if pack.available {
+            return Location(sharedBy: nil, folder: pack.folder, assets: source.files)
+        }
+        let siblings = AppProfile.isStudio ? ["Shini Light", "Shini"] : (AppProfile.isLight ? ["Shini"] : [])
+        for name in siblings {
+            let models = URL.applicationSupportDirectory.appendingPathComponent(name).appendingPathComponent("Models")
+            if pack.available(in: models) {
+                return Location(sharedBy: name, folder: models.appendingPathComponent(pack.rawValue), assets: source.files)
+            }
+        }
+        guard let (folder, assets) = external, Self.present(assets, at: folder) else { return nil }
+        return Location(sharedBy: "OpenBot", folder: folder, assets: assets)
+    }
+    private static func present(_ assets: [Asset], at folder: URL) -> Bool {
+        assets.allSatisfy { asset in
+            let attrs = try? folder.appendingPathComponent(asset.path).resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+            return attrs?.isRegularFile == true && attrs?.fileSize == Int(asset.size)
         }
     }
-    package var ready: Bool { installed || shared }
-    package func trash() throws { try store.trash() }
+    package var shared: Bool { location?.sharedBy != nil }
+    package var ready: Bool { location != nil }
+    package func trash() throws {
+        guard !bundled else { throw Problem("Встроенная модель входит в состав приложения.") }
+        try store.trash()
+    }
     package func install(progress: @escaping (Int64, String) async -> Void) async throws {
+        guard !bundled else { throw Problem("TinyASR входит в состав Studio. Проверьте копию приложения.") }
         try await store.install(progress: progress)
     }
 
     func verifiedFiles() throws -> [String] {
-        let bundle: (URL, [Asset])
-        if installed { bundle = (store.folder, source.files) }
-        else if shared, let external { bundle = external }
-        else { throw Problem("Нет файлов модели. Откройте «Модели и ключи».") }
-        return try bundle.1.map { asset in
-            let url = bundle.0.appendingPathComponent(asset.path)
+        guard let location else {
+            if bundled { throw Problem("В этой копии Studio нет полного комплекта TinyASR.") }
+            throw Problem("Файлы модели не найдены. Проверьте раздел «Транскрипция» в настройках.")
+        }
+        return try location.assets.map { asset in
+            let url = location.folder.appendingPathComponent(asset.path)
             guard try asset.matches(url) else {
+                if bundled { throw Problem("Файлы TinyASR повреждены. Откройте целую копию Studio.") }
                 throw Problem("Файлы модели изменились. Установите копию в Shini.")
             }
             return url.path

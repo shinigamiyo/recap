@@ -1,6 +1,6 @@
 // Static vectors from the Shini Teams Figma library. No data from meetings enters this markup.
 function signature(){
- const stops=[[40,75,218],[88,128,255],[67,54,208],[135,104,248],[158,133,250],[250,132,110]]
+ const stops=[[59,132,255],[67,153,254],[71,97,253],[111,111,255],[78,143,246],[71,201,240]]
  const N=146,g=(t,p,w)=>Math.exp(-((t-p)*(t-p))/(w*w)),f=x=>x.toFixed(2)
  let paths=''
  for(let i=0;i<N;i++){
@@ -24,4 +24,4 @@ export const logo=[
    '<path fill="#00832D" d="M1 7h15v14H5a4 4 0 0 1-4-4z"/><path fill="#00AC47" d="M16 10l7-5v14l-7-5z"/><path fill="#FFBA00" d="M1 8l5-5v6H1z"/><path fill="#EA4335" d="M6 3h8l2 2v4H6z"/><path fill="#2684FC" d="M1 9h5v8H1z"/><path fill="white" d="M6 8h7v8H6z"/>',
    '<rect width="24" height="24" rx="7" fill="#FFF1DD"/><path d="M5 9Q5 7 7 7H14V17H7Q5 17 5 15Z" fill="#F16A26"/><path d="M15 10L20 7V17L15 14Z" fill="#E44224"/>',
    '<rect width="24" height="24" rx="7" fill="#367BF2"/><path fill="white" d="M4 8h8q2 0 2 2v6H6q-2 0-2-2zM15 10l5-3v10l-5-3z"/>'
-  ].map(content=>`<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${content}</svg>`);
+  ];

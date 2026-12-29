@@ -3,6 +3,10 @@ import Foundation
 package struct OverlayPreferences: Codable {
     package var idle = true
     package var external = false
+    // Optional so that existing overlay preferences still decode.
+    package var floatingIsland: Bool?
+    package var islandX: Double?
+    package var islandY: Double?
     package var width = 1.0
     package var height = 1.0
     package var left = false

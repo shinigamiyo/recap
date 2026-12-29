@@ -31,15 +31,21 @@ struct WorkspaceDocument {
     }
 
     var snapshot: Fields {
-        var data: Fields = [
-            "items": visible.map { m -> Fields in
-                let auto = "Встреча " + m.date.formatted(date: .numeric, time: .shortened)
-                return ["id": m.id.uuidString, "title": m.title == auto ? "Встреча в " + m.date.formatted(date: .omitted, time: .shortened) : m.title,
+        func row(_ m: Meeting) -> Fields {
+            let auto = "Встреча " + m.date.formatted(date: .numeric, time: .shortened)
+            return ["id": m.id.uuidString, "title": m.title == auto ? "Встреча в " + m.date.formatted(date: .omitted, time: .shortened) : m.title,
                         "date": m.date.formatted(.dateTime.day().month(.abbreviated)),
                         "status": m.nextProcessingStep?.title ?? (m.overview.isEmpty ? m.phase.rawValue : "Итоги готовы"),
                         "created": m.date.timeIntervalSince1970 * 1000, "duration": stamp(m.duration), "audio": m.hasAudio, "warning": !m.warnings.isEmpty, "project": m.project]
-            },
-            "projects": Set(model.meetings.map(\.project)).sorted(), "project": project,
+        }
+        let counts = model.meetings.reduce(into: [String:Int]()) { result, meeting in
+            if !meeting.project.isEmpty { result[meeting.project, default: 0] += 1 }
+        }
+        var data: Fields = [
+            "projectCounts": counts, "projectResult": model.projectResult,
+            "items": visible.map(row),
+            "recent": model.meetings.prefix(4).map(row),
+            "projects": model.projects.names, "project": project,
             "total": model.meetings.count, "filter": filter, "query": query,
             "settings": settings, "anchor": anchor, "focus": searchRequest, "options": settingsRequest,
             "busy": model.busy, "updates": model.ledger.pendingUpdates(in: model.meetings).count
@@ -85,19 +91,25 @@ struct WorkspaceDocument {
             return fields
         }
         let speech = SpeechModel.allCases.map { item -> Fields in
-            ["id": item.rawValue, "name": item.title, "size": size(item.bytes), "ready": item.ready,
-             "shared": item.shared, "repair": item.owned && !item.ready,
-             "active": p.speech.route == .device && p.speech.offline == item]
+            let location = item.location
+            return ["id": item.rawValue, "name": item.title, "size": size(item.bytes), "ready": location != nil,
+                    "shared": location?.sharedBy != nil, "sharedBy": location?.sharedBy ?? "",
+                    "bundled": item.bundled, "repair": location == nil && (item.owned || item.bundled),
+                    "active": p.speech.route == .device && p.speech.offline == item]
         }
         let currentReady = model.voiceEngine.available
         let engines: [Fields] = VoiceEngine.supported.map {
             ["title": $0.title, "ready": $0 == model.voiceEngine ? currentReady : $0.available, "size": size($0.bytes)]
         }
-        return ["theme": appearance.rawValue, "island": p.island, "dock": p.sidePanel ?? true,
+        return ["theme": appearance.rawValue, "island": p.island, "studio": AppProfile.isStudio,
+                "floatingIsland": p.layout.floatingIsland ?? false, "dock": p.sidePanel ?? true,
                 "haptics": p.haptics, "suggest": p.suggestCalls ?? true,
                 "chatTitle": chat.caption, "chatReady": chat.textAvailable, "summaryReady": p.summary.textAvailable,
                 "speechReady": p.speech.route == .device ? (p.speech.offline.map { $0.ready && LocalRecognizer.available } ?? ModelPack.speech.available) : !p.speech.model.isEmpty,
                 "models": choices, "speech": speech, "speechTitle": p.speech.caption,
+                "tinyASRLanguage": p.recognitionLanguage(.tinyASR),
+                "localSpeech": p.speech.route == .device && p.speech.offline != nil,
+                "transcribeAfterStop": p.transcribeAfterStop ?? false,
                 "summary": ChatChoice(p.summary).id, "summaryTitle": p.summary.caption,
                 "current": ChatChoice(chat).id, "standard": "api:" + SummaryModels.standard,
                 "effort": (chat.lunaEffort ?? .high).title, "levels": ChatEffort.allCases.map(\.title),

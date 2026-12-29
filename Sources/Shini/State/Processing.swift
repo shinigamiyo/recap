@@ -32,7 +32,7 @@ extension Workspace {
                     var local: LocalRecognizer?
                     if options.speech.route == .device, let choice = options.speech.offline {
                         progress = "Проверяем " + choice.title
-                        local = try await LocalRecognizer(choice, language: options.language)
+                        local = try await LocalRecognizer(choice, language: options.recognitionLanguage(choice))
                     }
                     #if !SHINI_LITE
                     var device: DeviceSpeech?
@@ -217,7 +217,7 @@ extension Workspace {
         job = Task {
             defer { job = nil; progress = nil }
             do {
-                let page = try await library.importMedia(url, title: title, project: project, date: date) { i, n in
+                let page = try await library.importMedia(url, title: title, project: project, date: date, projects: projects) { i, n in
                     await MainActor.run { self.progress = "Извлекаем звук · \(i) из \(n)" }
                 }
                 meetings.append(page)

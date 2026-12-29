@@ -171,6 +171,12 @@ package struct Preferences: Codable {
     package var customChatIDs: [String]?
     package var chatCatalog: [String]?
     package var language = "ru"
+    package var tinyASRLanguage: String?
+    // Existing profiles keep their current live transcription behaviour.
+    package var transcribeAfterStop: Bool?
+    package func recognitionLanguage(_ choice: SpeechModel) -> String {
+        choice == .tinyASR ? (tinyASRLanguage ?? language) : language
+    }
     package var localSegments = true
     package var island = true
     package var overlay: OverlayPreferences?

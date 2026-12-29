@@ -87,7 +87,8 @@ package struct Meeting: Codable, Identifiable {
     package let id: UUID
     package let date: Date
     package var title: String { didSet { if oldValue != title { teamDelivery = nil } } }
-    package var project: String { didSet { if oldValue != project { teamDelivery = nil } } }
+    package var projectID: String?
+    package var project: String { didSet { if oldValue != project { teamDelivery = nil; projectID = nil } } }
     package let source: String
     package var phase = Phase.writing
     package var duration: Double = 0
@@ -145,6 +146,24 @@ package struct Meeting: Codable, Identifiable {
         clips.append(clip)
         clips.sort { $0.start < $1.start }
         duration = max(duration, clip.start + clip.seconds)
+    }
+
+    /// Finalize the confirmed local clips in clip order. Preserve existing
+    /// transcript rows, manual speaker marks and the engine of completed clips.
+    package mutating func applyDraft(_ draft: [Line], completed: Set<UUID>, engine: String) {
+        guard !completed.isEmpty else { return }
+        let grouped = Dictionary(grouping: draft.indices) { draft[$0].clip }
+        let previousCount = lines.count
+        for index in clips.indices {
+            let id = clips[index].id
+            guard clips[index].engine == nil, completed.contains(id) else { continue }
+            if let indices = grouped[id] {
+                lines.append(contentsOf: indices.lazy.map { draft[$0] })
+            }
+            applyMarks(to: id)
+            clips[index].engine = engine
+        }
+        if lines.count > previousCount { lines.sort { $0.at < $1.at } }
     }
 
     package mutating func apply(_ result: [Line], to clip: Clip, engine: String) throws {

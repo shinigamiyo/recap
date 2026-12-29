@@ -3,16 +3,36 @@ import Foundation
 /// A short-lived helper contains the native runtime and its memory. No temporary
 /// transcript files and no inherited credentials or server configuration.
 package struct LocalRecognizer {
-    private static let executable = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/ShiniSpeech")
-    package static var available: Bool { FileManager.default.isExecutableFile(atPath: executable.path) }
+    package static var available: Bool { FileManager.default.isExecutableFile(atPath: SpeechModel.parakeet.executable.path) }
+    private let executable: URL
     private let arguments: [String]
+    private let layout: ParakeetLayout?
+    private let cpuConfig: String?
     private struct Segment: Decodable { let start, end: Double; let text: String; let pieces: [SpeechPiece]? }
 
     package init(_ choice: SpeechModel, language: String) async throws {
-        guard Self.available else { throw Problem("В этой сборке нет локального движка речи.") }
+        executable = choice.executable
+        guard FileManager.default.isExecutableFile(atPath: executable.path) else {
+            throw Problem("В этой сборке нет выбранного движка речи.")
+        }
         var files = try choice.verifiedFiles()
-        if choice != .parakeet { files.insert("", at: 2) }
+        switch choice {
+        case .tinyASR:
+            guard ["", "ru", "en", "uk"].contains(language) else {
+                throw Problem("Выберите русский, английский, украинский или автоматическое определение языка.")
+            }
+        case .parakeet: break
+        default: files.insert("", at: 2) // Whisper has no transducer joiner.
+        }
         arguments = files + [choice == .parakeet ? "" : language]
+        let config = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/ort.config")
+        if choice == .parakeet, AppProfile.isStudio, FileManager.default.isReadableFile(atPath: config.path) {
+            cpuConfig = "cpu:" + config.path
+            layout = try? ParakeetLayout(verifiedEncoder: URL(fileURLWithPath: files[0]))
+        } else {
+            cpuConfig = nil
+            layout = nil
+        }
     }
 
     package func check() async throws { _ = try await run([""]) }
@@ -43,11 +63,17 @@ package struct LocalRecognizer {
         }
     }
 
-    private func run(_ audio: [String]) async throws -> Data {
+    private func run(_ audio: [String], optimized: Bool = true) async throws -> Data {
         try Task.checkCancellation()
+        defer { withExtendedLifetime(layout) {} }
+        var inputs = arguments
+        if optimized, let cpuConfig {
+            inputs[4] = cpuConfig
+            if let layout { inputs[0] = layout.encoder.path }
+        }
         let child = Process()
-        child.executableURL = Self.executable
-        child.arguments = arguments + audio
+        child.executableURL = executable
+        child.arguments = inputs + audio
         child.environment = [:]
         let pipe = Pipe()
         child.standardOutput = pipe
@@ -59,6 +85,11 @@ package struct LocalRecognizer {
             child.waitUntilExit()
             try Task.checkCancellation()
             guard child.terminationStatus == 0 else {
+                if optimized, cpuConfig != nil,
+                   child.terminationStatus == 3 || child.terminationReason == .uncaughtSignal {
+                    // Retry a failed load once using the original pinned pack.
+                    return try await run(audio, optimized: false)
+                }
                 if child.terminationStatus == 4 { throw Problem("Не удалось прочитать аудиофрагмент.") }
                 throw Problem("Локальная модель не запустилась. Попробуйте другую в разделе «Модели и ключи».")
             }

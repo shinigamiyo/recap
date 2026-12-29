@@ -67,6 +67,10 @@ struct RecordingCommands: Commands {
                 .disabled(model.busy)
         }
         CommandMenu("Встреча") {
+            Button("Попробовать островок") { model.tryIsland?() }
+                .keyboardShortcut("i", modifiers: [.command, .option])
+                .disabled(model.busy || model.sheet != nil)
+            Divider()
             Button("Поставить метку") { model.mark() }.keyboardShortcut("m", modifiers: [.command, .shift])
                 .disabled(!model.recording)
             Button(model.mode == .paused ? "Продолжить" : "Пауза") { model.pause() }
@@ -85,6 +89,9 @@ struct QuickMenu: View {
             model.panelRequested = false
             model.showCaptions = false
             model.hiddenOverlays.toggle()
+        }
+        if !model.busy && model.sheet == nil {
+            Button("Попробовать островок") { model.tryIsland?() }
         }
         if model.recording {
             Button("Метка") { model.mark() }

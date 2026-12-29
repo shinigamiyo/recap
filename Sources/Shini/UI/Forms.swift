@@ -5,12 +5,15 @@ import AppKit
 struct ProjectField: View {
     @ObservedObject var model: Workspace
     @Binding var text: String
+    var editing = false
     var body: some View {
+        let projects = model.projects
         HStack {
-            TextField("Проект · Личное", text: $text)
-            if !model.meetings.isEmpty {
+            TextField(editing || projects.defaultName.isEmpty ? "Без проекта" : "Проект · " + projects.defaultName, text: $text)
+            if !projects.names.isEmpty {
                 Menu {
-                    ForEach(Set(model.meetings.map(\.project)).sorted(), id: \.self) { name in
+                    if editing { Button("Без проекта") { text = "" }; Divider() }
+                    ForEach(projects.names, id: \.self) { name in
                         Button(name) { text = name }
                     }
                 } label: { Label("Выбрать", systemImage: "folder") }
@@ -29,7 +32,7 @@ struct EditSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Страница встречи").font(.title2.bold())
             TextField("Название", text: $meeting.title)
-            ProjectField(model: model, text: $meeting.project)
+            ProjectField(model: model, text: $meeting.project, editing: true)
                 .disabled(meeting.decisions.contains { $0.review == .approved })
             if meeting.decisions.contains(where: { $0.review == .approved }) {
                 Text("Проект закреплён за подтверждёнными решениями.").font(.caption).foregroundStyle(.secondary)
@@ -44,12 +47,14 @@ struct EditSheet: View {
                     do {
                         try model.change(meeting.id) {
                             $0.title = meeting.title.clean
-                            $0.project = meeting.project.clean
+                            if $0.project != meeting.project.clean {
+                                model.projects.assign(&$0, to: meeting.project)
+                            }
                             $0.notes = meeting.notes
                         }
                         model.sheet = nil
                     } catch { problem = error.localizedDescription }
-                }.disabled(meeting.title.clean.isEmpty || meeting.project.clean.isEmpty).buttonStyle(ActionKey(primary: true)).keyboardShortcut(.defaultAction)
+                }.disabled(meeting.title.clean.isEmpty).buttonStyle(ActionKey(primary: true)).keyboardShortcut(.defaultAction)
             }
         }.padding(26).frame(width: 520).textFieldStyle(.roundedBorder)
     }

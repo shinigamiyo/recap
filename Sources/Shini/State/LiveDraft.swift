@@ -14,6 +14,7 @@ final class LiveDraft: ObservableObject {
     @Published private(set) var choice: SpeechModel?
     @Published private(set) var cloud = false
     @Published private(set) var cloudWarning: String?
+    @Published private(set) var waitingForStop = false
     private var recognizer: LocalRecognizer?
     private var completed = Set<UUID>()
     var finishedClips: Set<UUID> { completed }
@@ -40,8 +41,10 @@ final class LiveDraft: ObservableObject {
             throw Problem("Запись завершена. Исправьте имя в транскрипции.")
         }
         try model.change(id) { try $0.markSpeaker(line, name: name) }
-        lines[index].name = name.clean
-        lines[index].isVoiceAnchor = true
+        var named = lines[index]
+        named.name = name.clean
+        named.isVoiceAnchor = true
+        lines[index] = named
     }
 
     func reset(_ prefs: Preferences) {
@@ -50,9 +53,22 @@ final class LiveDraft: ObservableObject {
         cloudWarning = nil
         lines = []
         completed.removeAll()
-        choice = !cloud && LocalRecognizer.available ? [prefs.speech.offline, .parakeet, .turbo, .small, .base, .tiny]
-            .compactMap { $0 }.first { $0.ready } : nil
-        status = cloud ? "Облако выключено" : choice == nil ? "Нужна локальная модель речи" : "Реплики выключены"
+        choice = !cloud && LocalRecognizer.available ? ([prefs.speech.offline].compactMap { $0 } + SpeechModel.allCases)
+            .first { $0.ready } : nil
+        waitingForStop = prefs.transcribeAfterStop == true && prefs.speech.route == .device &&
+            choice != nil && choice == prefs.speech.offline
+        if waitingForStop {
+            status = "Расшифруем после встречи"
+        } else {
+            status = cloud ? "Облако выключено" : choice == nil ? "Нужна локальная модель речи" : "Реплики выключены"
+        }
+    }
+
+    // Call only after a successful save, never while recovering an interrupted session.
+    func releaseSavedPreview() {
+        guard !enabled, worker == nil else { return }
+        if !lines.isEmpty { lines = [] }
+        completed.removeAll()
     }
 
     func finishPending() async {
@@ -68,6 +84,7 @@ final class LiveDraft: ObservableObject {
     }
 
     func stop() {
+        waitingForStop = false
         if cloud && worker != nil {
             cloudWarning = "Запрос отменён. Если OpenAI уже принял фрагмент, повтор может стоить денег."
         }
@@ -92,6 +109,8 @@ final class LiveDraft: ObservableObject {
 
     func start(_ model: Workspace) {
         guard !enabled, choice != nil, model.recording else { return }
+        // A manual start takes precedence, including a later manual stop.
+        waitingForStop = false
         enabled = true
         status = "Ждём речь · фрагменты до 16 с"
         update(model)
@@ -101,7 +120,8 @@ final class LiveDraft: ObservableObject {
         guard worker == nil, enabled, let id = model.recordingID, model.mode == .running else { return }
         if let page = model.activePage { waitForPartner(model, page: page) }
         if cloud { upload(model, id: id); return }
-        guard let choice else { return }
+        // No model verification or helper startup before the first finished clip.
+        guard let choice, model.activePage?.clips.contains(where: { !completed.contains($0.id) }) == true else { return }
         let token = generation
         worker = Task { [weak model] in
             defer {
@@ -113,15 +133,13 @@ final class LiveDraft: ObservableObject {
             guard let model else { return }
             do {
                 if recognizer == nil {
-                    let engine = try await LocalRecognizer(choice, language: model.prefs.language)
+                    let engine = try await LocalRecognizer(choice, language: model.prefs.recognitionLanguage(choice))
                     guard generation == token else { return }
                     recognizer = engine
                 }
                 let glossary = try Glossary(model.prefs.terms ?? [])
                 // A pair of tracks usually closes within a few hundred milliseconds.
-                if model.activePage?.clips.contains(where: { !completed.contains($0.id) }) == true {
-                    try await Task.sleep(for: .milliseconds(300))
-                }
+                try await Task.sleep(for: .milliseconds(300))
                 while generation == token, model.recordingID == id, model.mode == .running,
                       let page = model.activePage, let recognizer {
                     let now = model.live.value.elapsed
@@ -134,8 +152,15 @@ final class LiveDraft: ObservableObject {
                     guard generation == token, model.recordingID == id, model.recording else { return }
                     for i in result.indices { result[i].normalize(using: glossary) }
                     completed.formUnion(group.map(\.id))
-                    lines.append(contentsOf: result)
-                    lines.sort { $0.at < $1.at }
+                    // Publish once. The lines observer runs the echo filter over the transcript.
+                    if !result.isEmpty {
+                        result.sort { $0.at < $1.at }
+                        if let previous = lines.last, let firstNew = result.first, firstNew.at < previous.at {
+                            lines = (lines + result).sorted { $0.at < $1.at }
+                        } else {
+                            lines.append(contentsOf: result)
+                        }
+                    }
                     status = lines.isEmpty ? "Ждём речь…" : "Черновик · " + choice.title
                 }
             } catch {

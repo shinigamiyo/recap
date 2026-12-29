@@ -12,6 +12,8 @@ struct OverlayOptions: View {
                     Toggle("Показывать островок у камеры", isOn: $options.island)
                     Group {
                         Toggle("Показывать в покое", isOn: $options.layout.idle)
+                        Toggle("Под строкой меню, даже на экране с вырезом", isOn: Binding(
+                            get: { options.layout.floatingIsland ?? false }, set: { options.layout.floatingIsland = $0 }))
                         Toggle("Показывать и на других экранах", isOn: $options.layout.external)
                         Toggle("Последняя реплика при наведении", isOn: $options.layout.showText)
                         Toggle("Показать результат после встречи", isOn: $options.layout.showResult)
@@ -30,7 +32,11 @@ struct OverlayOptions: View {
                     }
                     slider("Ширина", $options.layout.width, 0.9...1.4)
                     slider("Высота", $options.layout.height, 0.85...1.45)
-                    Button("Сбросить размер") { options.layout.width = 1; options.layout.height = 1 }
+                    Button("Сбросить размер и положение") {
+                        options.layout.width = 1; options.layout.height = 1
+                        options.layout.islandX = nil; options.layout.islandY = nil
+                    }
+                    Text("Плавающий островок можно перетащить за верхнюю строку.").foregroundStyle(.secondary)
                     Text("Вырез камеры задаёт минимальный размер.").foregroundStyle(.secondary)
                 }.disabled(!options.island)
             } else {

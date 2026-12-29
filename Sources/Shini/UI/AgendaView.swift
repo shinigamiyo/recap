@@ -8,7 +8,16 @@ struct AgendaView: View {
     @StateObject private var agenda = Agenda()
     @State private var day = Date()
     @State private var preparing: Appointment?
-    @State private var expanded = false
+    @State private var managing = false
+    @State private var requesting = false
+    @State private var launchError: String?
+    private static let google = Bundle.main.url(forResource: "GoogleCalendar", withExtension: "png")
+        .flatMap { NSImage(contentsOf: $0) }
+    private static let internet = "com.apple.Internet-Accounts-Settings.extension"
+    private var blocked: Bool {
+        let status = EKEventStore.authorizationStatus(for: .event)
+        return status == .denied || status == .restricted
+    }
 
     var body: some View {
         if let item = preparing {
@@ -16,96 +25,99 @@ struct AgendaView: View {
             StartSheet(model: model, project: project.isEmpty ? item.calendar : project, title: item.title,
                        occurrence: item.id, context: item.service + "  ·  " + item.clock, withoutCapture: join, join: join)
         } else {
-            HStack(alignment: .top, spacing: 22) {
-                VStack(alignment: .leading, spacing: 12) {
-                    Label("Календарь", systemImage: "calendar").font(.title2.bold())
-                    DatePicker("День", selection: $day, displayedComponents: .date)
-                        .labelsHidden().datePickerStyle(.graphical)
-                    Button("Сегодня") { day = Date() }
-                    Divider()
-                    Text("Google, iCloud, Exchange и CalDAV подключаются через «Системные настройки → Учётные записи интернета → Календари».")
-                    Button("Открыть Календарь Mac") {
-                        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }.buttonStyle(.link)
-                    Text("macOS запрашивает полный доступ. Shini только читает выбранные календари.")
-                        .foregroundStyle(.secondary)
-                }.frame(width: 260)
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack {
-                        Text(day.formatted(.dateTime.day().month(.wide).year())).font(.title2.bold())
-                        Spacer()
-                        Button("Готово") { model.sheet = nil }.buttonStyle(ActionKey()).keyboardShortcut(.cancelAction)
-                    }
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            sources
-                            Divider()
-                            let pages = model.meetings.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
-                            ForEach(agenda.items) { item in
-                                appointment(item)
-                            }
-                            if agenda.items.isEmpty && pages.isEmpty {
-                                Text("На этот день встреч нет.").foregroundStyle(.secondary)
-                            }
-                            if !pages.isEmpty {
-                                Label("Мои записи", systemImage: "waveform").font(.headline)
-                                ForEach(pages) { page in
-                                    Button { open(page) } label: {
-                                        Text(page.date.formatted(date: .omitted, time: .shortened) + "   " + page.title)
-                                    }.buttonStyle(.link)
-                                }
-                            }
-                        }.frame(maxWidth: .infinity, alignment: .leading).padding(4)
-                    }
+            let calendar = AgendaMonth.calendar
+            let linked = Set(agenda.items.map(\.id))
+            let pages = model.meetings.filter {
+                calendar.isDate($0.date, inSameDayAs: day) && !linked.contains($0.recordedOccurrence ?? "")
+            }.sorted { $0.date > $1.date }
+            AgendaPanel(day: $day, managing: $managing, today: Date(),
+                        marked: Set(model.meetings.map { calendar.startOfDay(for: $0.date) }),
+                        events: agenda.items.map(eventRow), recordings: pages.map(recordingRow),
+                        sources: agenda.calendars.map(sourceRow),
+                        authorized: agenda.connected, blocked: blocked, problem: launchError ?? agenda.problem,
+                        google: Self.google, request: request,
+                        addGoogle: { settings(Self.internet + "?ADD_ACCOUNT", fallback: Self.internet) },
+                        accounts: { settings(Self.internet) }, openMac: openMac, close: { model.sheet = nil })
+                .onAppear { agenda.refresh(day) }
+                .onChange(of: day) { _, date in agenda.refresh(date) }
+                .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in agenda.refresh(day) }
+                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                    agenda.refresh(day)
                 }
-            }.padding(24).frame(width: 740, height: 515)
-            .onAppear { agenda.refresh(day); expanded = agenda.selected.isEmpty }
-            .onChange(of: day) { _, date in agenda.refresh(date) }
-            .onReceive(NotificationCenter.default.publisher(for: .EKEventStoreChanged)) { _ in agenda.refresh(day) }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                agenda.refresh(day)
-            }
         }
     }
 
-    @ViewBuilder private var sources: some View {
-        if agenda.connected {
-            DisclosureGroup("Выбрать календари", isExpanded: $expanded) {
-                VStack(alignment: .leading) {
-                    ForEach(agenda.calendars, id: \.calendarIdentifier) { calendar in
-                        Toggle(calendar.source.title + " · " + calendar.title, isOn: Binding(
-                            get: { agenda.selected.contains(calendar.calendarIdentifier) },
-                            set: { agenda.select(calendar, enabled: $0, day: day) }))
-                    }
-                }.padding(.top, 6)
-            }
-        } else {
-            Button("Подключить календари Mac") { Task { await agenda.connect(on: day) } }
-                .buttonStyle(ActionKey(primary: true))
+    private func request() {
+        guard !requesting else { return }
+        if blocked {
+            settings("com.apple.preference.security?Privacy_Calendars", fallback: "com.apple.settings.PrivacySecurity.extension")
+            return
         }
-        if let error = agenda.problem { Text(error).foregroundStyle(.orange) }
+        requesting = true
+        Task { @MainActor in
+            defer { requesting = false }
+            let original = day
+            await agenda.connect(on: original)
+            if day != original { agenda.refresh(day) }
+        }
     }
 
-    private func appointment(_ item: Appointment) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(item.time.formatted(date: .omitted, time: .shortened) + " · " + item.calendar)
-                .foregroundStyle(.secondary).font(.caption.monospacedDigit())
-            Text(item.title).font(.headline)
-            HStack {
-                if let page = model.meetings.first(where: { $0.recordedOccurrence == item.id }) {
-                    Button("Открыть запись") { open(page) }
-                } else {
-                    Button("К звонку") { preparing = item }.buttonStyle(ActionKey(primary: true))
-                }
-                if let url = item.link { Link(url.host ?? "Ссылка", destination: url).lineLimit(1) }
-            }
-        }.frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12).background(Paper.ink.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+    private func settings(_ pane: String, fallback: String? = nil) {
+        launchError = nil
+        for path in [pane, fallback].compactMap({ $0 }) {
+            if let url = URL(string: "x-apple.systempreferences:" + path), NSWorkspace.shared.open(url) { return }
+        }
+        launchError = pane == Self.internet || fallback == Self.internet
+            ? "Откройте «Учётные записи интернета» в системных настройках."
+            : "Откройте «Конфиденциальность и безопасность» → «Календари» в системных настройках."
+        if let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.systempreferences") {
+            NSWorkspace.shared.open(app)
+        }
     }
 
-    private func open(_ page: Meeting) {
-        model.showMeeting(page.id)
+    private func openMac() {
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal"),
+           NSWorkspace.shared.open(url) { launchError = nil; return }
+        launchError = "Не удалось открыть приложение «Календарь»."
+    }
+
+    private func sourceRow(_ calendar: EKCalendar) -> AgendaSource {
+        let id = calendar.calendarIdentifier
+        let checked = agenda.selected.contains(id)
+        return AgendaSource(id: id, name: calendar.title, account: calendar.source?.title ?? "На Mac",
+                            color: calendar.color.map { Color(nsColor: $0) } ?? .blue,
+                            selected: checked, toggle: {
+            agenda.select(calendar, enabled: !checked, day: day)
+        })
+    }
+
+    private func recordingRow(_ page: Meeting) -> AgendaEntry {
+        let id = page.id
+        let generic = "Встреча " + page.date.formatted(date: .numeric, time: .shortened)
+        let title = page.title == generic ? (page.project.isEmpty || page.project == "Личное" ? "Запись встречи" : page.project) : page.title
+        let status: String
+        if !page.warnings.isEmpty || page.phase == .interrupted { status = "Проверьте запись" }
+        else if page.phase == .writing { status = page.phase.rawValue }
+        else if !page.overview.isEmpty { status = "Итоги готовы" }
+        else if page.complete || !page.hasAudio && !page.lines.isEmpty { status = "Текст готов" }
+        else if page.hasAudio { status = "Аудио сохранено" }
+        else { status = page.phase.rawValue }
+        let duration = page.duration > 0 ? stamp(page.duration) + "  ·  " : ""
+        return AgendaEntry(id: id.uuidString, time: page.date, title: title, detail: duration + status,
+                           symbol: page.hasAudio ? "waveform" : "doc.text", open: { model.showMeeting(id) })
+    }
+
+    private func eventRow(_ event: Appointment) -> AgendaEntry {
+        let id = model.meetings.first { $0.recordedOccurrence == event.id }?.id
+        let minutes = Int(event.end.timeIntervalSince(event.time) / 60)
+        let name = event.link == nil ? event.calendar : event.service
+        let detail = minutes > 0 ? name + "  ·  \(minutes) мин" : name
+        let join: (() -> Void)? = event.link.map { url in { _ = NSWorkspace.shared.open(url) } }
+        return AgendaEntry(id: event.id, time: event.time, title: event.title, detail: detail,
+                           symbol: id != nil ? "waveform" : (event.link == nil ? "calendar" : "video"),
+                           actionTitle: id != nil ? "К записи" : (event.link == nil ? "Подготовить" : "К звонку"),
+                           join: join, open: {
+            if let id { model.showMeeting(id) } else { preparing = event }
+        })
     }
 }

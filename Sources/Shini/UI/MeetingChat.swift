@@ -6,7 +6,7 @@ struct MeetingChat: View {
     @ObservedObject var chat: ChatState
     let meeting: Meeting
     var desk: WorkspaceDocument? = nil
-    private var project: Bool { chat.selectedProject == meeting.project }
+    private var project: Bool { !meeting.project.isEmpty && chat.selectedProject == meeting.project }
     @State private var turns = [Exchange]()
     @State private var followReply = true
     @State private var choosing = false
@@ -31,7 +31,7 @@ struct MeetingChat: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if desk == nil {
+            if desk == nil && !meeting.project.isEmpty {
             HStack(spacing: 6) {
                 ChoiceStrip(items: [false, true], selected: project, columns: 2,
                             title: { $0 ? "Проект" : "Встреча" }) { isProject in
@@ -135,7 +135,7 @@ struct MeetingChat: View {
             guard model.sheet == nil else { return }
             if desk != nil && model.selected != nil && model.selected != meeting.id { return }
             switch name {
-            case "scope": chat.selectedProject = value == "project" ? meeting.project : nil
+            case "scope": chat.selectedProject = value == "project" && !meeting.project.isEmpty ? meeting.project : nil
             case "draft" where !pending: chat.drafts[scope] = value
             case "send" where draft == value: send()
             case "stop" where pending: chat.cancel()

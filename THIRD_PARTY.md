@@ -13,7 +13,9 @@ These components retain their own licenses. In the application, look in
 | FluidAudio, fastcluster, VBx | [0.18.7](https://github.com/FluidInference/FluidAudio/tree/a4a2679591e9c9c2fa73c417f60c5cdc1930bdfb), Apache-2.0 and BSD-2-Clause. Offline diarizer subset, see Attribution.md | `Voices/` |
 | llama.cpp and ggml | [1579b02](https://github.com/ggml-org/llama.cpp/tree/1579b02545274244eb159d204218d8dfab37baf0), MIT | `llama.cpp-LICENSE`, `llama-notices/` |
 
-The landing page self-hosts Onest and Caveat, both under SIL OFL 1.1.
+Studio includes [TinyASR, TinyLID, Silero VAD and the en-ru-uk language pack](Packaging/TinyASR/Attribution.md). Their notices and licenses are in `Resources/TinyASR`. The helper links the Rust standard library.
+
+The landing page self-hosts Onest under SIL OFL 1.1.
 See `Landing/public/fonts/*-OFL.txt`. Apple and GitHub marks identify the
 respective platform and service. They are not Shini trademarks.
 
@@ -23,7 +25,7 @@ Lucide and UI notices in `Sources/Shini`, and the diarization credits in
 `Packaging/Voices`. The build fetches the other runtime code or libraries
 at the revisions and checksums specified in Packaging.
 
-Model files and optional language tools are separate downloads. Check their
+Additional model files and optional language tools are separate downloads. Check their
 model cards and licenses for your use. Shini does not grant rights to any
 third-party models. Optional WhisperX, MLX and Python environments are not
 bundled. No platform or dependency author endorses this distribution.

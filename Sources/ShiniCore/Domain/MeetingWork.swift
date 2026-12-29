@@ -42,7 +42,7 @@ package struct ProjectBrief {
 package extension Ledger {
     func briefing(project: String) -> ProjectBrief {
         let key = project.key
-        let rows = records.filter { $0.project.key == key }
+        let rows = records.filter { $0.decisionScope == key }
         var pending = Set<String>()
         var topics = [String]()
         for row in rows where row.decision.review == .draft {

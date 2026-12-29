@@ -7,8 +7,8 @@ package struct Library: Sendable {
     private var fm: FileManager { .default }
     package let base: URL
 
-    package init() {
-        base = AppProfile.support.appendingPathComponent("Meetings", isDirectory: true)
+    package init(base: URL = AppProfile.support.appendingPathComponent("Meetings", isDirectory: true)) {
+        self.base = base
     }
 
     package func home(_ id: UUID) -> URL {
@@ -33,9 +33,10 @@ package struct Library: Sendable {
         try data.write(to: home(meeting.id).appendingPathComponent("meeting.json"), options: .atomic)
     }
 
-    package func load() throws -> (meetings: [Meeting], skipped: Int) {
+    package func load() throws -> (meetings: [Meeting], skipped: Int, projects: ProjectCatalog) {
         try fm.createDirectory(at: base, withIntermediateDirectories: true,
                                attributes: [.posixPermissions: 0o700])
+        let catalog = try readProjects()
         var meetings = [Meeting]()
         var skipped = 0
         for folder in try fm.contentsOfDirectory(at: base, includingPropertiesForKeys: nil) {
@@ -44,6 +45,7 @@ package struct Library: Sendable {
                 let data = try Data(contentsOf: folder.appendingPathComponent("meeting.json"))
                 var meeting = try JSONDecoder().decode(Meeting.self, from: data)
                 guard meeting.id == id else { throw Problem("Неверный каталог встречи.") }
+                catalog.resolve(&meeting)
                 if meeting.phase == .writing {
                     recover(&meeting)
                     try save(meeting)
@@ -56,7 +58,7 @@ package struct Library: Sendable {
                 skipped += 1 // Keep unreadable originals untouched.
             }
         }
-        return (meetings.sorted { $0.date > $1.date }, skipped)
+        return (meetings.sorted { $0.date > $1.date }, skipped, catalog)
     }
 
     private func recover(_ meeting: inout Meeting) {

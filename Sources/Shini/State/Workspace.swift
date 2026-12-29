@@ -63,7 +63,58 @@ final class Live: ObservableObject {
 @MainActor
 final class Workspace: ObservableObject {
     var documentRevision = UUID()
+    private var catalog = ProjectCatalog()
+    var projects: ProjectCatalog { catalog.including(meetings) }
+    @Published private(set) var projectResult = [String:String]() {
+        didSet { documentRevision = UUID() }
+    }
+
+    private struct ProjectRequest: Decodable {
+        let request: String
+        let operation: ProjectCatalog.Operation
+        let from: String
+        let title: String
+        let count: Int
+    }
+
+    /// The view supplies names, never file paths. Check the scope again after
+    /// confirmation, then publish the new state only after the index is durable.
+    func manageProject(_ json: String, selectedFolder: String) -> String {
+        guard let action = try? JSONDecoder().decode(ProjectRequest.self, from: Data(json.utf8)) else {
+            return selectedFolder
+        }
+        let old = action.from
+        do {
+            guard !busy, sheet == nil, conversation.running == nil else {
+                throw Problem("Дождитесь окончания текущей операции.")
+            }
+            guard skipped == 0 else { throw Problem("Часть встреч недоступна. Сначала восстановите библиотеку.") }
+            if action.operation != .create && meetings.filter({ $0.project == old }).count != action.count {
+                throw Problem("Состав проекта изменился. Откройте меню заново.")
+            }
+            var next = projects
+            let title = try next.change(action.operation, from: old, to: action.title)
+            catalog = try library.storeProjects(next)
+            if action.operation != .create {
+                var updated = meetings
+                for i in updated.indices where updated[i].project == old { next.resolve(&updated[i]) }
+                meetings = updated
+                if conversation.selectedProject == old { conversation.selectedProject = title.isEmpty ? nil : title }
+                let draft = conversation.drafts.removeValue(forKey: .project(old))
+                if !title.isEmpty { conversation.drafts[.project(title)] = draft }
+                conversation.errors[.project(old)] = nil
+                conversation.revision += 1
+            }
+            projectResult = ["request": action.request, "title": title]
+            return action.operation != .create && selectedFolder == old ? title : selectedFolder
+        } catch {
+            projectResult = ["request": action.request, "error": error.localizedDescription]
+            return selectedFolder
+        }
+    }
+
     @Published var optionsRequest = 0
+    var tryIsland: (() -> Void)?
     var teamReminder: Task<Void, Never>?
     var remindersShownThrough = Date.distantPast
     @Published var meetings: [Meeting] = [] {
@@ -178,7 +229,7 @@ final class Workspace: ObservableObject {
             .flatMap { try? JSONDecoder().decode(Preferences.self, from: $0) }
         prefs = saved ?? Preferences()
         if AppProfile.isLight && saved == nil {
-            prefs.island = false
+            prefs.island = AppProfile.isStudio
             prefs.suggestCalls = false
             prefs.sidePanel = false
             // Discover compatible on-device models only. Never import another
@@ -193,12 +244,21 @@ final class Workspace: ObservableObject {
         }
         #if SHINI_LITE
         if prefs.speech.route == .device && prefs.speech.offline == nil { prefs.speech.route = .local; prefs.speech.localModel = "" }
+        // Earlier Studio builds could save an empty speech selection. Leave
+        // configured local engines, cloud routes and explicit choices alone.
+        if AppProfile.isStudio, prefs.speech.route == .local, prefs.speech.offline == nil,
+           prefs.speech.localModel.isEmpty, LocalRecognizer.available,
+           let available = SpeechModel.allCases.first(where: { $0.ready }) {
+            prefs.speech.route = .device
+            prefs.speech.offline = available
+        }
         #endif
         if prefs.upgradeAnalysis(), saved != nil, let data = try? JSONEncoder().encode(prefs) {
             UserDefaults.standard.set(data, forKey: "settings")
         }
         do {
             let loaded = try library.load()
+            catalog = loaded.projects
             meetings = loaded.meetings
             skipped = loaded.skipped
             selected = meetings.first?.id

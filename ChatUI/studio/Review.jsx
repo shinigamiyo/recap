@@ -2,7 +2,7 @@ import { For, Show, createSignal, createEffect, onMount, onCleanup } from "solid
 import { Button } from "@kobalte/core/button";
 import { Glyph, desk, post } from "../bridge";
 import { IconButton, ChoiceStrip } from "../controls";
-import { badge, pending } from "./Day";
+import { badge, pending, Capture } from "./Day";
 
 const page=()=>desk().page;
 const review=()=>desk().team.review;
@@ -97,9 +97,10 @@ function TaskRow(p) {
       <Show when={item.meeting}><Button class="contextLink" onClick={()=>p.open(item.meeting)}>{item.title}{item.draft?" · Черновик":""}</Button></Show>
     </div>
     <div class="taskOwner" title={item.owner}>
-      {item.owner||"Не назначено"}
+      <Show when={item.owner}><span class="initial" aria-hidden="true" data-owner={item.mine?"self":"team"} data-role={item.mine?"me":"other"}>{item.owner.trim().charAt(0).toUpperCase()}</span></Show>
+      <span>{item.owner||"Не назначено"}</span>
     </div>
-    <div class="taskDue">{item.due||"Без срока"}</div>
+    <div class="taskDue"><Show when={item.due}><Glyph name="calendar-days"/></Show>{item.due||"Без срока"}</div>
     <IconButton label="Изменить задачу" icon="pencil" onClick={()=>p.edit(item)} disabled={desk().busy||item.blocked||desk().incomplete}/>
     <Stamp reveal={line=>item.meeting?p.open(item.meeting,line):p.reveal(line)} item={item}/>
   </div>;
@@ -123,7 +124,7 @@ export function Recap(p) {
       <div class="sectionLabel"><h2>{lead()?"Что решили":"Коротко"}</h2><Stamp item={lead()} reveal={p.reveal}/>
         <IconButton icon="pencil" label="Изменить итоги" disabled={desk().busy||desk().incomplete} onClick={()=>setEditingMinutes(true)}/>
         <Show when={review().items.some(d=>d.draft)}>
-          <Button class="subtle checkItems" onClick={()=>post("decisions")} disabled={desk().busy}><Glyph name="list-checks"/>Проверить пункты</Button>
+          <Button class="subtle checkItems" onClick={()=>post("decisions")} disabled={desk().busy}><Glyph name="list-checks"/>Все решения</Button>
         </Show>
       </div>
       <p class="abstract">{page().overview}</p>
@@ -150,7 +151,7 @@ export function Recap(p) {
     </div>
     <div class="reviewEnd">
       <Glyph name="shield-check"/>
-      <span>{review().issue || (review().status==="draft"?"ИИ может ошибаться. Сверьте итоги с записью.":review().status==="sent"?"Вы отметили итоги как отправленные.":review().remindAt?"Напомню в "+new Date(review().remindAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"Итоги проверены. Отправка вручную.")}</span>
+      <span>{review().issue || (review().status==="draft"?"Нажмите на время, чтобы сверить с расшифровкой.":review().status==="sent"?"Вы отметили итоги как отправленные.":review().remindAt?"Напомню в "+new Date(review().remindAt).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}):"Итоги проверены. Отправка вручную.")}</span>
       <Show when={review().issue} fallback={<>
         <Show when={review().status==="draft"} fallback={<Button class="primary" disabled={desk().busy} onClick={()=>setShare(true)}><Glyph name="copy"/>Текст для команды</Button>}>
           <Button class="primary" disabled={desk().busy} onClick={()=>{confirm(review().id);postReview("teamConfirm")}}><Glyph name="check"/>Подтвердить итоги</Button>
@@ -173,8 +174,9 @@ export function Queue(p) {
       && [t.project,t.text,t.owner,t.title,t.due].join(" ").toLowerCase().includes(query().toLowerCase().trim()));
   return <div class="today queue">
     <Show when={p.tasks} fallback={<>
-      <h1>На проверку</h1><p class="helper">Проверьте договорённости и подготовьте сообщение. Отправку отмечаете вы.</p>
-      <For each={pending()} fallback={<div class="emptyState"><Glyph name="circle-check"/>Всё проверено</div>}>
+      <div class="dayHeading"><h1>{pending().some(r=>r.status==="draft")?"На проверку":"Для команды"}</h1><Capture/></div>
+      <p class="helper">Сверьте договорённости с разговором. После подтверждения можно скопировать итоги для команды.</p>
+      <For each={pending().sort((a,b)=>Number(b.status==="draft")-Number(a.status==="draft"))} fallback={<div class="emptyState"><Glyph name="circle-check"/>Всё проверено</div>}>
         {r=><Button class="event" onClick={()=>p.open(r.id)}>
           <span class="reviewSymbol"><Glyph name="file-pen-line"/></span>
           <span class="eventName">{r.title}<small>{r.date} · {r.project}</small></span>
@@ -183,8 +185,8 @@ export function Queue(p) {
         </Button>}
       </For>
     </>}>
-      <div class="dayHeading"><h1>Задачи</h1><Button class="outline" onClick={()=>post("commitments")}>Мои обещания<Glyph name="arrow-up-right"/></Button></div>
-      <p class="helper">Откройте время справа, чтобы сверить поручение с разговором. Отмечать выполнение можно после подтверждения итогов.</p>
+      <div class="dayHeading"><h1>Задачи</h1><Capture/></div>
+      <div class="taskHelp"><span>Время ведёт к реплике. Задачи из черновиков доступны после проверки.</span><Button class="link" onClick={()=>post("commitments")}>Мои обещания<Glyph name="arrow-up-right"/></Button></div>
       <div class="queueTools"><ChoiceStrip items={["Все","Мои","В работе","Готово"]} active={mode()} label="Состояние задачи" choose={choose}/>
         <input placeholder="Задача, проект или имя" aria-label="Найти задачу" value={query()} onInput={e=>change(e.currentTarget.value)}/>
       </div>

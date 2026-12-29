@@ -50,6 +50,16 @@ struct SpeechCatalogView: View {
             HStack {
                 if active == .parakeet {
                     Label("Язык определяется автоматически", systemImage: "globe")
+                } else if active == .tinyASR {
+                    Picker("Язык TinyASR", selection: Binding(
+                        get: { options.recognitionLanguage(.tinyASR) },
+                        set: { options.tinyASRLanguage = $0 }
+                    )) {
+                        Text("Русский").tag("ru")
+                        Text("Английский").tag("en")
+                        Text("Украинский").tag("uk")
+                        Text("Авто").tag("")
+                    }.fixedSize()
                 } else {
                     Picker("Язык речи", selection: $options.language) {
                         Text("Русский").tag("ru")
@@ -90,10 +100,10 @@ struct SpeechCatalogView: View {
                     }
                 }.disabled(model.busy)
             }
-            Text("Локальная модель включится сразу после проверки. Загрузки идут с Hugging Face. Файлы OpenBot используются без копирования.")
+            Text("Локальная модель включится сразу после проверки. Загрузки идут с Hugging Face. Найденные на Mac модели используются без копирования.")
                 .font(.callout).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
         }.padding(.horizontal, 22).padding(.bottom, 12)
-        .confirmationDialog("Убрать модель Shini в Корзину?", isPresented: Binding(
+        .confirmationDialog("Убрать локальную копию модели в Корзину?", isPresented: Binding(
             get: { removing != nil }, set: { if !$0 { removing = nil } }
         ), presenting: removing) { item in
             Button("Убрать в Корзину", role: .destructive) {
@@ -104,18 +114,19 @@ struct SpeechCatalogView: View {
                 } catch { problem = error.localizedDescription }
             }
         } message: { item in
-            Text(item.title + ". Встречи и файлы OpenBot сохранятся.")
+            Text(item.title + ". Встречи и модели других приложений сохранятся.")
         }
     }
 
     private func localRow(_ item: SpeechModel) -> some View {
-        let own = item.installed
-        let external = !own && item.shared
-        let present = own || external
+        let location = item.location
+        let external = location?.sharedBy != nil
+        let present = location != nil
         let selected = active == item && present && retry != item
         let size = ByteCountFormatter.string(fromByteCount: item.bytes, countStyle: .file)
-        let origin = own ? "В Shini" : external ? "В OpenBot" : "На Mac"
-        let note = item == .parakeet ? "Автоязык" : "Русский и другие языки"
+        let origin = item.bundled ? "Встроена" : location?.sharedBy.map { "Найдена в " + $0 } ?? (present ? "В " + AppProfile.displayName : "Для загрузки")
+        let note = item.bundled ? "Русский, английский, украинский" :
+            (item == .parakeet ? "Автоязык" : "Русский и другие языки")
         return HStack(spacing: 12) {
             icon(selected ? "checkmark.circle.fill" : present ? "desktopcomputer" : "arrow.down.circle", selected)
             VStack(alignment: .leading, spacing: 4) {
@@ -127,8 +138,10 @@ struct SpeechCatalogView: View {
                 ProgressView().controlSize(.small)
             } else if selected {
                 Text("Выбрана").foregroundStyle(Paper.ink).fontWeight(.medium)
-            } else if !item.owned || own {
-                let download = !present || (external && retry == item)
+            } else if item.bundled && !present {
+                Text("Проверьте сборку").foregroundStyle(.orange)
+            } else if !item.owned || present {
+                let download = !present || (external && retry == item && !item.owned)
                 Button {
                     activate(item, download: download)
                 } label: {
@@ -174,7 +187,7 @@ struct SpeechCatalogView: View {
         progress = 0
         checking = !download
         problem = ""
-        let language = options.language
+        let language = options.recognitionLanguage(item)
         model.progress = item.title
         model.job = Task { @MainActor in
             defer { running = nil; model.job = nil; model.progress = nil }
@@ -194,7 +207,8 @@ struct SpeechCatalogView: View {
                 var prefs = model.prefs
                 prefs.speech.route = .device
                 prefs.speech.offline = item
-                prefs.language = language
+                if item == .tinyASR { prefs.tinyASRLanguage = language }
+                else { prefs.language = language }
                 model.prefs = prefs
                 options.speech = prefs.speech
                 retry = nil

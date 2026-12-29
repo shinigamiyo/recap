@@ -43,6 +43,7 @@ lite:
 	cp "$(LITE)/Shini" "$(LITE_APP)/Contents/MacOS/$(LITE_EXEC)"
 	ditto Sources/Shini/Web "$(LITE_APP)/Contents/Resources/Web"
 	ditto Sources/Shini/Lucide "$(LITE_APP)/Contents/Resources/Lucide"
+	cp ChatUI/studio/shini.png "$(LITE_APP)/Contents/Resources/ShiniBuddy.png"
 	codesign --force --sign "$(SIGN_IDENTITY)" "$(LITE_APP)"
 
 # Personal, offline build from an existing sherpa-onnx 2.0.3 distribution.

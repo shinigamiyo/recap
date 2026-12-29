@@ -29,6 +29,7 @@ extension Workspace {
                 }
                 sheet = .remove(m, audioOnly: false)
             }
+        case "islandDemo": tryIsland?()
         case "record": requestStart()
         case "access": sheet = .access
         case "import": sheet = .importFile
@@ -38,25 +39,40 @@ extension Workspace {
         case "archive": sheet = .export(meetings, value == "json" ? .json : .web)
         case "configure":
             if let section = SettingsSection(rawValue: value) { sheet = .detail(section) }
-        case "speechModel":
+        case "refreshSpeech":
+            objectWillChange.send()
+            documentRevision = UUID()
+        case "speechModel", "downloadSpeechModel":
             guard let item = SpeechModel(rawValue: value), LocalRecognizer.available else { return }
             loadModel(item.title) {
-                if !item.ready { try await item.install(progress: self.downloadProgress(item.title, item.bytes)) }
+                // A local selection must never start a download, even if the
+                // source disappeared while the catalogue was open.
+                if action == "downloadSpeechModel" && !item.ready {
+                    try await item.install(progress: self.downloadProgress(item.title, item.bytes))
+                }
                 self.progress = "Проверяю модель · " + item.title
                 try Task.checkCancellation()
-                let recognizer = try await LocalRecognizer(item, language: self.prefs.language)
+                let recognizer = try await LocalRecognizer(item, language: self.prefs.recognitionLanguage(item))
                 try await recognizer.check()
                 try Task.checkCancellation()
                 self.prefs.speech.route = .device
                 self.prefs.speech.offline = item
             }
+        case "tinyASRLanguage":
+            guard prefs.speech.route == .device, prefs.speech.offline == .tinyASR,
+                  ["ru", "en", "uk", ""].contains(value) else { return }
+            prefs.tinyASRLanguage = value
         case "voiceEngine":
             guard let choice = VoiceEngine.supported.first(where: { $0.title == value }), choice.available else { return }
             voiceEngine = choice
         case "toggle":
             switch value {
+            case "transcribeAfterStop":
+                guard prefs.speech.route == .device, prefs.speech.offline != nil else { return }
+                prefs.transcribeAfterStop = !(prefs.transcribeAfterStop ?? false)
             case "idle": prefs.layout.idle.toggle()
             case "external": prefs.layout.external.toggle()
+            case "floatingIsland": prefs.layout.floatingIsland = !(prefs.layout.floatingIsland ?? false)
             case "showText": prefs.layout.showText.toggle()
             case "showResult": prefs.layout.showResult.toggle()
             case "autoHide": prefs.layout.autoHide.toggle()

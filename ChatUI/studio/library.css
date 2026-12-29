@@ -150,7 +150,7 @@
 }
 @container (max-width:570px) {
   .archive .archive-head,.archive .archive-link {grid-template-columns:minmax(0,1fr) 135px}
-  .archive .archive-head button:nth-child(2),.archive .archive-rows:not(.archive-grid) .archive-link>span:nth-child(2),
+  .archive .archive-head .sort-created,.archive .archive-rows:not(.archive-grid) .archive-date,
   .archive .archive-tools kbd {display:none}
   .archive .archive-tools {flex-wrap:wrap}
   .archive .archive-tools .search {flex-basis:160px}

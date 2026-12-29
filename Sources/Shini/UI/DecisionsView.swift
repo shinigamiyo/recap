@@ -45,7 +45,7 @@ struct DecisionsView: View {
                             Button("Показать в расшифровке") { showLine(line.id) }.buttonStyle(.link)
                         }.font(.callout)
                     }
-                    let chain = ledger.history(project: meeting.project, topic: d.topic)
+                    let chain = ledger.history(project: meeting.decisionScope, topic: d.topic)
                     if chain.count > 1 {
                         DisclosureGroup("История темы · \(chain.count)") {
                             ForEach(chain) { item in
@@ -136,13 +136,13 @@ struct DecisionSheet: View {
 
     var body: some View {
         let ledger = model.ledger
-        let prior = ledger.active(project: meeting.project, topic: proposal.topic)
+        let prior = ledger.active(project: meeting.decisionScope, topic: proposal.topic)
         let topics = Set(ledger.records.filter {
-            $0.project.key == meeting.project.key && ledger.current($0.decision)
+            $0.decisionScope == meeting.decisionScope && ledger.current($0.decision)
         }.map(\.topic)).sorted()
         VStack(alignment: .leading, spacing: 14) {
             Text("Проверка решения").font(.title2.bold())
-            Text("Проект · " + meeting.project).foregroundStyle(.secondary)
+            Text(meeting.project.isEmpty ? "Без проекта" : "Проект · " + meeting.project).foregroundStyle(.secondary)
             HStack {
                 TextField("Тема решения", text: $proposal.topic)
                 if !topics.isEmpty {

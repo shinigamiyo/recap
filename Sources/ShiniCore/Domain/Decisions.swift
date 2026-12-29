@@ -30,6 +30,7 @@ package struct Decision: Codable, Identifiable {
 package struct Record: Identifiable {
     package let meeting: UUID
     package let project: String
+    package let decisionScope: String
     package let date: Date
     package let decision: Decision
     package var id: UUID { decision.id }
@@ -42,7 +43,7 @@ package struct Ledger {
 
     package init(_ meetings: [Meeting]) {
         records = meetings.flatMap { m in
-            m.decisions.map { Record(meeting: m.id, project: m.project, date: m.date, decision: $0) }
+            m.decisions.map { Record(meeting: m.id, project: m.project, decisionScope: m.decisionScope, date: m.date, decision: $0) }
         }.sorted { $0.date > $1.date }
         replaced = Set(records.compactMap { $0.decision.replaces })
     }
@@ -52,7 +53,7 @@ package struct Ledger {
     }
 
     package func history(project: String, topic: String) -> [Record] {
-        records.filter { $0.project.key == project.key && $0.topic.key == topic.key }
+        records.filter { $0.decisionScope == project.key && $0.topic.key == topic.key }
     }
 
     package func active(project: String, topic: String) -> Record? {
@@ -60,7 +61,7 @@ package struct Ledger {
     }
 
     package func blocked(_ d: Decision, in meeting: Meeting) -> Bool {
-        !current(d) || history(project: meeting.project, topic: d.topic)
+        !current(d) || history(project: meeting.decisionScope, topic: d.topic)
             .contains { $0.decision.review == .draft }
     }
 
@@ -70,7 +71,7 @@ package struct Ledger {
               meeting.lines.contains(where: { $0.id == proposal.evidence }) else {
             throw Problem("Укажите тему, формулировку и исходную реплику.")
         }
-        let prior = active(project: meeting.project, topic: proposal.topic)
+        let prior = active(project: meeting.decisionScope, topic: proposal.topic)
         guard prior?.id == expected else { throw Problem("Версия изменилась. Откройте решение заново.") }
         if let prior, prior.date > meeting.date {
             throw Problem("У этой темы есть более поздняя встреча. Проверьте её перед правкой.")

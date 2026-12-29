@@ -3,7 +3,7 @@ import AVFoundation
 
 package extension Library {
     /// Stage only newly encoded audio. An interrupted import is not a library page.
-    func importMedia(_ url: URL, title: String, project: String, date: Date,
+    func importMedia(_ url: URL, title: String, project: String, date: Date, projects: ProjectCatalog = ProjectCatalog(),
                      progress: @escaping (Int, Int) async -> Void) async throws -> Meeting {
         guard url.isFileURL else { throw Problem("Выберите локальный файл.") }
         let asset = AVURLAsset(url: url)
@@ -15,6 +15,7 @@ package extension Library {
         }
         try checkSpace()
         var page = Meeting(title: title, project: project, source: "Импорт", date: date)
+        projects.assign(&page, to: project.clean.isEmpty ? projects.defaultName : project)
         let fm = FileManager.default
         let staging = base.appendingPathComponent(".import-" + page.id.uuidString)
         let folder = staging.appendingPathComponent("Audio")

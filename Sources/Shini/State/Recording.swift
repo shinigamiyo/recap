@@ -36,6 +36,8 @@ extension Workspace {
         gapStarts.removeAll()
         gaps.removeAll()
         var page = Meeting(title: title, project: project, source: source)
+        let catalog = projects
+        catalog.assign(&page, to: project.clean.isEmpty ? catalog.defaultName : project)
         page.occurrence = occurrence
         let meeting = page
         do {
@@ -76,7 +78,8 @@ extension Workspace {
                 mode = .running
                 if stopReason != nil { finish(); return }
                 startClock()
-                if prefs.speech.route == .device, prefs.speech.offline == draft.choice, draft.choice != nil {
+                if !draft.waitingForStop, prefs.speech.route == .device,
+                   prefs.speech.offline == draft.choice, draft.choice != nil {
                     draft.start(self)
                 }
             } catch {
@@ -152,6 +155,7 @@ extension Workspace {
     func finish() {
         guard recording, let id = recordingID, let capture else { return }
         mode = .closing
+        let wasDeferred = draft.waitingForStop && !draft.cloud
         let completeSession = draft.enabled && stopReason == nil && (draft.cloud || (prefs.speech.route == .device && draft.choice == prefs.speech.offline))
         panelRequested = false
         showCaptions = false
@@ -166,9 +170,7 @@ extension Workspace {
             if completeSession && !draft.cloud {
                 do {
                     try change(id) { page in
-                        for clip in page.clips where localDone.contains(clip.id) && clip.engine == nil {
-                            try page.apply(localLines.filter { $0.clip == clip.id }, to: clip, engine: prefs.speech.caption)
-                        }
+                        page.applyDraft(localLines, completed: localDone, engine: prefs.speech.caption)
                     }
                 } catch { stopReason = error.localizedDescription }
             }
@@ -202,7 +204,12 @@ extension Workspace {
             finishedID = id
             mode = .idle
             if !warnings.isEmpty { showWindow() }
-            if completeSession, draft.cloudWarning == nil, issue == nil,
+            let deferredSession = wasDeferred && prefs.speech.route == .device &&
+                draft.choice != nil && prefs.speech.offline == draft.choice
+            if completeSession, !draft.cloud, issue == nil, finishedPage?.phase == .saved {
+                draft.releaseSavedPreview()
+            }
+            if (completeSession || deferredSession), draft.cloudWarning == nil, issue == nil,
                let page = finishedPage, page.phase == .saved, page.hasAudio, !page.complete {
                 process(page, .speech, continueLocally: warnings.isEmpty)
             } else if issue == nil && warnings.isEmpty {

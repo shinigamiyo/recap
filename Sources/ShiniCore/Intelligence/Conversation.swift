@@ -34,9 +34,10 @@ package extension Library {
 
     func dialogue(_ meeting: Meeting, project: Bool, archive: [Meeting]) throws -> [Exchange] {
         if !project { return try turns(meeting.id).filter { $0.project == nil } }
-        let ids = Set(archive.filter { $0.project == meeting.project }.map(\.id))
+        guard !meeting.project.isEmpty else { return [] }
+        let ids = Set(archive.filter { $0.projectKey == meeting.projectKey }.map(\.id))
         return try ids.flatMap { try turns($0) }.filter {
-            $0.project == meeting.project && $0.sources.isSubset(of: ids)
+            $0.project == meeting.projectKey && $0.sources.isSubset(of: ids)
         }.sorted { $0.date < $1.date }
     }
 }
@@ -65,10 +66,11 @@ package struct Conversation {
         let q = input.clean
         guard !q.isEmpty, q.count <= 2000 else { throw Problem("Введите вопрос до 2 000 знаков.") }
         question = q
-        project = projectMode ? meeting.project : nil
-        let pages = projectMode ? archive.filter { $0.project == meeting.project } : [meeting]
+        if projectMode && meeting.project.isEmpty { throw Problem("Выберите проект для чата.") }
+        project = projectMode ? meeting.projectKey : nil
+        let pages = projectMode ? archive.filter { $0.projectKey == meeting.projectKey } : [meeting]
         let ids = Set(pages.map(\.id))
-        let scope = projectMode ? meeting.project : nil
+        let scope = projectMode ? meeting.projectKey : nil
         let safe = history.filter { $0.project == scope && $0.sources.isSubset(of: ids) }
         let terms = Self.words(q)
         var used = Set<UUID>()

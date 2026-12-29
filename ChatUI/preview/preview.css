@@ -1,0 +1,41 @@
+.exampleSheet {
+  font:14px/1.5 Inter,-apple-system,sans-serif;letter-spacing:-.25px;
+  color:var(--ink);background:var(--page);border:1px solid var(--line);border-radius:20px;
+  width:min(502px,92vw);max-height:90vh;padding:24px;
+  box-shadow:0 20px 70px #080f2650,0 1px 5px #080f2608;
+}
+.exampleSheet::backdrop {background:#0d183d49;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.exampleSheet .sampleBar,.sampleMeter,.sampleActions,.sampleDecision,.sampleCalendar {display:flex;align-items:center;gap:12px}
+.exampleSheet .sampleBar {justify-content:space-between;margin-bottom:12px}
+.exampleSheet h2 {margin:0;font:650 21px/1.3 Inter,-apple-system,sans-serif;letter-spacing:-.8px}
+.exampleSheet .closeSample {color:var(--quiet);font-size:23px;line-height:20px;padding:5px 8px;align-self:flex-start;flex:none}
+.exampleSheet .sampleLead,.exampleSheet .sampleDetails p {margin:0;color:var(--quiet);font-size:13px;line-height:1.55}
+.sampleContent {margin-top:20px}
+.exampleSheet .sampleField {display:block;color:var(--dim);font-size:13px;font-weight:550;margin:12px 0}
+.exampleSheet .sampleField textarea,.exampleSheet .sampleField input:not([type=checkbox]) {margin-top:6px;border-radius:10px;width:100%;padding:10px 12px;color:var(--ink);font:440 14px/1.4 Inter,sans-serif;background:var(--surface);border:1px solid var(--rim);max-height:24vh}
+.exampleSheet .sampleField textarea:focus,.exampleSheet .sampleField input:focus {border-color:var(--accent);box-shadow:0 0 0 3px var(--wash)}
+.exampleSheet .sampleActions {justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:24px}
+.exampleSheet .sampleActions button {border-radius:10px;justify-content:center;min-height:36px;font-size:13px;font-weight:550;padding:8px 14px;box-shadow:var(--shadow)}
+.exampleSheet .samplePrimary {color:#fff;background:var(--blue)}
+.exampleSheet .samplePrimary:hover:enabled {color:#fff;background:var(--blueHover)}
+.exampleSheet .sampleSecondary {border:1px solid var(--rim);background:var(--surface)}
+.sampleModes {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 13px}
+.exampleSheet .sampleMode {gap:4px;padding:15px;flex-direction:column;align-items:flex-start;border-radius:13px;border:1px solid var(--rim)}
+.sampleMode svg {margin-bottom:5px;width:19px;height:19px;color:var(--accent)}
+.exampleSheet .sampleMode[aria-pressed=true] {border-color:var(--accent);background:var(--message)}
+.exampleSheet b {font-weight:600}
+.sampleMeter {background:var(--soft);border-radius:11px;padding:13px;font-size:13px;font-weight:530;gap:9px}
+.sampleMeter b {margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums}
+.sampleLamp {width:9px;height:9px;background:#ed534c;border-radius:50%;box-shadow:0 0 0 4px #ed534c18;margin:0 5px}
+.paused .sampleLamp {background:var(--quiet);box-shadow:none}
+.sampleQuote {margin:14px 0 22px;min-height:4.7em;font-size:15px;color:var(--dim)}
+.sampleDetails {border-bottom:1px solid var(--line);margin-top:14px;padding-bottom:14px}
+.exampleSheet .sampleDetails p {margin-top:4px}
+.exampleSheet .sampleDecision {border-bottom:1px solid var(--line);width:100%;border-radius:0;padding:13px 10px;justify-content:space-between}
+.sampleCalendar {border-bottom:1px solid var(--line);padding:11px 0;cursor:pointer}
+.sampleCalendar small {display:block;margin-top:3px}
+.sampleCalendar input {width:17px;height:17px;accent-color:var(--blue)}
+.sampleText {white-space:pre-wrap;background:var(--rail);max-height:48vh;overflow:auto;user-select:text;padding:16px;border-radius:12px;color:var(--dim)}
+.sampleNotice {position:fixed;z-index:200;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:14px;padding:12px 20px;box-shadow:0 4px 18px #13152225;font:500 13px/1.4 Inter,-apple-system,sans-serif;text-align:center;pointer-events:none}
+.manualCopy {position:fixed;width:1px;height:1px;left:-1000px}
+@media (prefers-reduced-motion:no-preference){.exampleSheet[open]{animation:showPane .14s ease-out}}

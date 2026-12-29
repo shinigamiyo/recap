@@ -96,7 +96,7 @@ struct LibraryView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refreshAgenda() }
         .onReceive(Timer.publish(every: 30, on: .main, in: .common).autoconnect()) { _ in refreshAgenda() }
         .overlay(alignment: .topTrailing) { alertView }
-        .onChange(of: model.meetings.map(\.project)) { _, projects in
+        .onChange(of: model.projects.names) { _, projects in
             if !projects.contains(project) { project = "" }
         }
         .onChange(of: model.recordingID) { old, new in
@@ -293,11 +293,15 @@ struct LibraryView: View {
                 searchRequest += 1
             case "projectView":
                 resetFilters()
-                if model.meetings.contains(where: { $0.project == value }) { project = value }
+                if model.projects.names.contains(value) { project = value }
+            case "manageProject":
+                let target = model.manageProject(value, selectedFolder: project)
+                if !project.isEmpty && target.isEmpty { resetFilters() }
+                else { project = target }
             case "theme": if let theme = Appearance(rawValue: value) { appearance = theme }
             case "search": search = value
             case "filter": scope = LibraryScope(rawValue: value) ?? .all
-            case "folder": project = value
+            case "folder": if value.isEmpty || model.projects.names.contains(value) { project = value }
             case "reset": resetFilters()
             case "panel":
                 if ["chat","settings","home"].contains(value) { model.playback.stop() }
@@ -376,7 +380,7 @@ struct LibraryView: View {
                         Button("Черновики решений") { scope = .review }
                         Picker("Проект", selection: $project) {
                             Text("Все проекты").tag("")
-                            ForEach(Set(model.meetings.map(\.project)).sorted(), id: \.self) { Text($0).tag($0) }
+                            ForEach(model.projects.names, id: \.self) { Text($0).tag($0) }
                         }
                         Divider()
                         Button("Обновления агентам") { model.sheet = .updates }.disabled(model.busy)

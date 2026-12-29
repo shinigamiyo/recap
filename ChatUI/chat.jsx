@@ -1,4 +1,7 @@
+import shini from "./studio/shini.png";
 import studioCSS from "./studio/studio.css?inline";
+import formaCSS from "./studio/forma.css?inline";
+import adaptiveCSS from "./studio/adaptive.css?inline";
 import archiveCSS from "./studio/library.css?inline";
 import { Glyph, state, update, post, desk, setDesk } from "./bridge";
 import { Workspace, ModelButton } from "./workspace";
@@ -82,7 +85,7 @@ function Composer() {
     <Show when={state().error}><div role="alert">{state().error}</div></Show>
     <div class="composer">
       <TextField value={draft()} onChange={edit} readOnly={state().pending}>
-        <TextField.TextArea ref={input} aria-label="Вопрос" placeholder="Задайте вопрос…" rows={1}
+        <TextField.TextArea ref={input} aria-label="Вопрос" placeholder={state().project ? "Спросить о проекте…" : "Спросить о встрече…"} rows={1}
           autoResize submitOnEnter={false} onKeyDown={e => {
             if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
               e.preventDefault();
@@ -111,7 +114,8 @@ function Chat() {
   return <>
     <main ref={log}>
       <Show when={!history().length && !state().pending}>
-        <section>
+        <section class="chatStarters">
+          <Show when={desk()}><img src={shini} alt="" width="62" height="62"/></Show>
           <h2>{state().empty ? "Пока нет расшифровки" : state().project ? "Спросите о проекте" : "Что хотите уточнить?"}</h2>
           <Show when={!state().empty} fallback="Выберите встречу с готовым текстом.">
             <For each={state().project ? ["Что изменилось от встречи к встрече?", "Какие вопросы ещё не закрыты?", "Кто что обещал и к какому сроку?"] :
@@ -135,7 +139,7 @@ function Chat() {
   </>;
 }
 
-document.head.appendChild(document.createElement("style")).textContent = css + workspaceCSS + settingsCSS + filtersCSS + studioCSS + archiveCSS;
+document.head.appendChild(document.createElement("style")).textContent = css + workspaceCSS + settingsCSS + filtersCSS + studioCSS + archiveCSS + formaCSS + adaptiveCSS;
 render(() => <Show when={state().scope}>
   <Show when={desk()} fallback={<Chat/>}><Workspace chat={Chat}/></Show>
 </Show>, document.body);
