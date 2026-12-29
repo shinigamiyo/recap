@@ -6,6 +6,6 @@
 
 ## Verification
 
-- [Release checks and limitations](../../../docs/release.md). Build 24 tested on Apple silicon using the built-in fictional meeting in an empty profile.
+- [Release checks and limitations](../../../docs/release-0.7.2.md). Build 24 tested on Apple silicon using the built-in fictional meeting in an empty profile.
 - The landing test checks both links against the version from Info.plist. Desktop and 320 px layouts, the installation link and the chat jump to a transcript line were checked in a browser.
 - Publication requires an additional anonymous download of the live image and comparison with the published SHA-256. A successful download does not establish a Gatekeeper pass.

@@ -16,7 +16,7 @@ These components retain their own licenses. In the application, look in
 Studio includes [TinyASR, TinyLID, Silero VAD and the en-ru-uk language pack](Packaging/TinyASR/Attribution.md). Their notices and licenses are in `Resources/TinyASR`. The helper links the Rust standard library.
 
 The landing page self-hosts Onest under SIL OFL 1.1.
-See `Landing/public/fonts/*-OFL.txt`. Apple and GitHub marks identify the
+See `Landing/public/fonts/*-OFL.txt` and `Landing/public/lucide-LICENSE.txt` for font and icon licenses. Apple and GitHub marks identify the
 respective platform and service. They are not Shini trademarks.
 
 The source repository contains the adapted C header and its license in
