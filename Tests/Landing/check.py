@@ -1,6 +1,5 @@
 """Check static assets and package a private offline review copy. Uses Python 3 and node --check."""
 import argparse
-import plistlib
 import json
 from base64 import b64encode
 from html import escape
@@ -91,10 +90,11 @@ def check():
     assert page.times == ["00:00", "00:03", "00:09", "00:15"]
     assert page.tabs == ["talk", "summary", "chat"]
     assert page.sources[:2] == [1, 2] and all(0 <= i < len(page.times) for i in page.sources)
-    version = plistlib.loads((root.parents[1] / "Packaging/Info.plist").read_bytes())["CFBundleShortVersionString"]
-    image = f"{repository}/releases/download/v{version}/Shini-{version}-arm64.dmg"
+    version = (root.parents[1] / "Packaging/Studio.version").read_text().strip()
+    image = f"{repository}/releases/download/v{version}/Shini-Light-Studio-{version}-arm64.dmg"
     assert page.downloads == [image, image] and page.source == [repository]
-    assert set(page.links) == {image, repository, repository + "#build",
+    assert set(page.links) == {image, repository, f"{repository}/tree/v{version}#build",
+                               f"{repository}/blob/v{version}/Packaging/Studio.md",
                                f"{repository}/releases/tag/v{version}",
                                "https://bolshakov-ai.vercel.app/", "https://bolshakov-ai.vercel.app/cases/shini-mac"}
     assert "Разработал Владимир Большаков" in html and "Как я сделал Shini" in html
@@ -104,28 +104,29 @@ def check():
     for asset in page.assets:
         path = (root / asset).resolve()
         assert root in path.parents and path.is_file(), asset
-    expected = page.assets | {"index.html", "cover.png", "fonts/onest-OFL.txt", "fonts/caveat-OFL.txt"}
+    expected = page.assets | {"index.html", "cover.png", "fonts/onest-OFL.txt", "lucide-LICENSE.txt"}
     actual = {f.relative_to(root).as_posix() for f in root.rglob("*") if f.is_file()}
     assert actual == expected, actual ^ expected
     assert struct.unpack(">2I", (root / "cover.png").read_bytes()[16:24]) == (1200, 630)
+    assert (root / "buddy.png").read_bytes() == (root.parents[1] / "ChatUI/studio/shini.png").read_bytes()
     assert "prefers-reduced-motion" in css and "prefers-reduced-motion" in js
     subprocess.run(["node", "--check", str(root / "site.js")], check=True)
     print("OK: 3 tabs, 4 cues, sources, links, motion, script and", len(expected), "public files")
 
 
 def embed(file):
-    media = "font/woff2" if file.endswith("woff2") else "image/svg+xml"
+    media = {".png": "image/png", ".woff2": "font/woff2", ".svg": "image/svg+xml"}[Path(file).suffix]
     return "data:" + media + ";base64," + b64encode((root / file).read_bytes()).decode()
 
 
 def package(output):
     styles = re.sub(r"url\(([^)]+)\)", lambda x: "url(" + embed(x[1]) + ")", css)
     doc = re.sub(r'  <link rel="(?:preload|canonical)".*\n|  <meta property="og:(?:image|url).*\n', "", html)
-    doc = re.sub(r'(src|href)="/?shini.svg"', lambda x: x[1] + '="' + embed("shini.svg") + '"', doc)
+    doc = re.sub(r'(src|href)="/?(shini[.]svg|buddy[.]png)"', lambda x: x[1] + '="' + embed(x[2]) + '"', doc)
     doc = doc.replace('<link rel="stylesheet" href="/style.css">', '<style>' + styles + '</style>')
     doc = doc.replace('<script defer src="/site.js"></script>', '')
     doc = doc.replace('</body>', '<script>' + js + '</script>\n</body>')
-    for license in sorted((root / "fonts").glob("*-OFL.txt")):
+    for license in [root / "lucide-LICENSE.txt", *sorted((root / "fonts").glob("*-OFL.txt"))]:
         doc = doc.replace("</body>", '<template class="font-license">' + escape(license.read_text()) + "</template>\n</body>")
     assert not re.search(r'(src|href)="(?!data:|#|https://)|url\((?!data:|#)', doc)
     assert root not in output.resolve().parents

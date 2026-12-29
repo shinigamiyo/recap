@@ -3,9 +3,25 @@
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const fine = matchMedia("(hover: hover) and (pointer: fine)");
-const art = $(".art");
-const tape = $(".deck");
+const system = matchMedia("(prefers-color-scheme: dark)");
+const root = document.documentElement;
+const themeButton = $(".theme");
+let preference;
+try { preference = localStorage.getItem("shini-theme"); } catch {}
+function setTheme() {
+  const dark = preference ? preference === "dark" : system.matches;
+  root.dataset.theme = dark ? "dark" : "light";
+  themeButton.title = dark ? "Включить светлую тему" : "Включить тёмную тему";
+  themeButton.setAttribute("aria-label", themeButton.title);
+  $('meta[name="theme-color"]').content = dark ? "#0d1529" : "#f9fbff";
+}
+themeButton.onclick = () => {
+  preference = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("shini-theme", preference); } catch {}
+  setTheme();
+};
+system.addEventListener("change", setTheme);
+setTheme();
 
 function openInstall() {
   $("#install").open = true;
@@ -14,197 +30,209 @@ if (location.hash === "#install") openInstall();
 window.addEventListener("hashchange", () => { if (location.hash === "#install") openInstall(); });
 for (const link of all('a[href="#install"]')) link.addEventListener("click", openInstall);
 
-// Keep the same waveform on the cover and inside the transcript.
-function waveform(svg, count) {
-  const width = 840 / count;
-  const bars = Array.from({length: count}, (_, i) => {
-    const t = i / count;
-    const loudness = Math.abs(Math.sin(t * 27.1) * Math.cos(t * 17.8));
-    const grain = .43 + .57 * Math.abs(Math.sin(i * 19.164));
-    const h = 3 + grain * loudness * 41;
-    const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    const w = width * .44;
-    for (const [k,v] of Object.entries({x:i*width, y:(44-h)/2, width:w, height:h, rx:w/2})) {
-      bar.setAttribute(k, v.toFixed(2));
-    }
-    return bar;
-  });
-  svg.append(...bars);
-  return bars;
+// Build the two strands once. Only the enclosing groups move.
+function draw(parent, tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k,v] of Object.entries(attrs)) el.setAttribute(k, v);
+  parent.append(el);
+  return el;
 }
-const coverWave = waveform($(".edge .signal"), 174);
-const wave = waveform($(".timeline"), 86);
-const hoverWave = $(".edge .signal");
-hoverWave.addEventListener("pointermove", e => {
-  if (reduced.matches || !fine.matches) return;
-  const x = e.offsetX / hoverWave.clientWidth * coverWave.length;
-  for (const [i,bar] of coverWave.entries()) {
-    const influence = Math.max(0, 1 - Math.abs(i-x)/15);
-    bar.style.fill = influence > 0 ? "#254ef4" : "";
-    bar.style.transform = "scaleY(" + (1 + influence) + ")";
-  }
+const ribbon = $(".ribbon");
+const gradient = draw(draw(ribbon,"defs",{}),"linearGradient",{id:"spectrum"});
+["#50cfff","#2367ff","#8f93ff","#387fff","#20bbff","#9669ff"].forEach((color, i) => {
+  draw(gradient, "stop", {offset: i/5, "stop-color":color});
 });
-hoverWave.addEventListener("pointerleave", () => {
-  for (const bar of coverWave) { bar.style.fill = ""; bar.style.transform = ""; }
-});
-
-// Change speed without jumping to a different phase of the spin.
-function setReelSpeed(speed) {
-  for (const reel of all(".reel")) {
-    for (const animation of reel.getAnimations?.() || []) animation.updatePlaybackRate?.(speed);
+for (const sign of [-1,1]) {
+  const strand = draw(ribbon, "g", {stroke:"url(#spectrum)", "stroke-width":1.1});
+  for (let i=0; i<32; i++) {
+    const t=i/31;
+    const h=sign*(108*t-53), a=sign*34;
+    const d=[
+      "M0",205+a,"C100",207-a,142,119+h*2,237,200+h,
+      "S400",290-h,512,195-h*.6,"S665",108+h*2.7,759,195+h*.23,
+      "S870",249-h*2,940,169+h*.44
+    ].join(" ");
+    draw(strand,"path",{d, opacity:.15+t*.32});
   }
 }
-tape.addEventListener("pointerenter", () => {
-  if (fine.matches && !reduced.matches) setReelSpeed(3);
-});
-tape.addEventListener("pointerleave", () => setReelSpeed(1));
-art.addEventListener("pointermove", e => {
-  if (reduced.matches || !fine.matches) return;
-  const r = art.getBoundingClientRect();
-  const x = (e.clientX-r.left)/r.width - .5;
-  const y = (e.clientY-r.top)/r.height - .5;
-  tape.style.setProperty("--rx", -17*y + "deg");
-  tape.style.setProperty("--ry", 21*x + "deg");
-});
-art.addEventListener("pointerleave", () => {
-  tape.style.removeProperty("--rx");
-  tape.style.removeProperty("--ry");
-});
-
-let drawing = false;
-function parallax() {
-  drawing = false;
-  if (reduced.matches || scrollY > innerHeight * 1.65) return;
-  const travel = Math.min(1, scrollY / innerHeight);
-  tape.style.setProperty("--scroll", -11*travel+"deg");
-  tape.style.setProperty("--shift", 11*travel+"%");
+const board = $(".board svg");
+for (let s=0; s<4; s++) {
+  const group = draw(board,"g",{transform:"translate(250 190) rotate("+s*90+")",stroke:"var(--bright)",opacity:".65"});
+  for (let i=-5;i<=5;i++) {
+    const start=i*12;
+    const x=125+Math.abs(i)*10+(s%2?0:42);
+    const y=start*1.72;
+    draw(group,"path",{d:"M73 "+start+" H112 L"+(112+Math.abs(y-start))+" "+y+" H"+x});
+    draw(group,"circle",{cx:x+4,cy:y,r:3,fill:"var(--panel)"});
+  }
 }
-window.addEventListener("scroll", () => {
-  if (!drawing) { drawing = true; requestAnimationFrame(parallax); }
-}, {passive:true});
-parallax();
+
+const island = $(".island");
+const trigger = $(".islandMain");
+function setIsland(open) {
+  island.classList.toggle("expanded",open);
+  trigger.setAttribute("aria-expanded",String(open));
+  trigger.setAttribute("aria-label",open ? "Свернуть островок" : "Раскрыть островок");
+  $("#islandDetail").setAttribute("aria-hidden",String(!open));
+  $("#islandDetail").toggleAttribute("inert",!open);
+}
+trigger.onclick = () => setIsland(!island.classList.contains("expanded"));
+document.addEventListener("pointerdown", e => { if (!island.contains(e.target)) setIsland(false); });
+document.addEventListener("keydown", e => {
+  if (e.key==="Escape" && island.classList.contains("expanded")) {
+    if (island.contains(document.activeElement)) trigger.focus({preventScroll:true});
+    setIsland(false);
+  }
+});
 
 const tabs = all('[role="tab"]');
-const lines = all(".lines li");
-const moments = lines.map(line => Number(line.querySelector("time").textContent.slice(3)));
-const player = $("#player");
-const seek = $(".seek input");
-const duration = Number(seek.max);
-const questions = all(".questions button");
-const next = $(".next");
-const answers = [
-  ["В четверг команда только получит фотографии. Марине нужен вечер на каталог, поэтому запуск перенесли на пятницу, на 10:00.",1],
-  ["Илья сам опубликует сайт в пятницу в 10:00.",2],
-  ["Марина обновит каталог с новыми фотографиями к вечеру четверга.",1]
-];
-let active = 0, seconds = 0, playing = false, started = 0, ticker = 0, lastMark = -1;
-function clock(time) { return "00:" + String(Math.floor(time)).padStart(2, "0"); }
-function position(time) {
-  seconds = Math.max(0, Math.min(time,duration));
-  const index = moments.findLastIndex(t => t <= seconds);
-  lines.forEach((row,i) => row.classList.toggle("active",i===index));
-  seek.value = seconds;
-  const stamp = clock(seconds);
-  if ($("#stamp").textContent !== stamp) {
-    $("#stamp").textContent = stamp;
-    seek.setAttribute("aria-valuetext",stamp + " из 00:18");
+function show(name, focus=false) {
+  for (const tab of tabs) {
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    const selected = panel.id === name;
+    tab.setAttribute("aria-selected",String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    panel.hidden = !selected;
+    if (selected && focus) tab.focus({preventScroll:true});
   }
-  const mark = Math.round(seconds / duration * wave.length);
-  if (mark !== lastMark) {
-    wave.forEach((bar,i) => bar.classList.toggle("past",i < mark));
-    lastMark = mark;
-  }
-}
-function pause() {
-  playing = false;
-  clearInterval(ticker);
-  player.setAttribute("aria-label",seconds >= duration ? "Показать реплики сначала" : "Начать показ реплик");
-  player.querySelector("use").setAttribute("href","#play");
-}
-function selectTab(index,focus=false) {
-  pause();
-  active = index;
-  tabs.forEach((tab,i) => {
-    tab.setAttribute("aria-selected",String(i === index));
-    tab.tabIndex = i === index ? 0 : -1;
-    document.getElementById(tab.getAttribute("aria-controls")).hidden = i !== index;
-  });
-  next.firstChild.nodeValue = ["Итоги ", "Спросить ", "К началу "][index];
-  $(".scrub").hidden = index !== 0;
-  if(focus) tabs[index].focus({preventScroll:true});
-}
-function play() {
-  if (seconds >= duration) position(0);
-  playing = true;
-  started = performance.now() - seconds*1000;
-  player.setAttribute("aria-label","Пауза");
-  player.querySelector("use").setAttribute("href","#pause");
-  ticker = setInterval(() => {
-    position((performance.now() - started)/1000);
-    if(seconds >= duration) pause();
-  }, 80);
-}
-function answer(index) {
-  const [sentence, source] = answers[index];
-  $(".bubble").textContent = questions[index].textContent;
-  $("#reply").textContent = sentence;
-  $(".source").dataset.source = String(source);
-  $(".source").textContent = "К реплике · " + clock(moments[source]) + " ↗";
-  questions.forEach((q,i) => { q.hidden = i === index; });
+  if (name!=="talk") pause();
 }
 tabs.forEach((tab,i) => {
-  tab.addEventListener("click", () => selectTab(i));
-  tab.addEventListener("keydown", e => {
-    const moves = { ArrowRight:(i+1)%3, ArrowLeft:(i+2)%3, Home:0, End:2 };
-    if (!Object.hasOwn(moves,e.key)) return;
+  tab.onclick = () => show(tab.getAttribute("aria-controls"));
+  tab.onkeydown = e => {
+    const to = {ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+    if (to == null) return;
     e.preventDefault();
-    selectTab(moves[e.key],true);
-  });
+    show(tabs[(to+tabs.length)%tabs.length].getAttribute("aria-controls"),true);
+  };
 });
-questions.forEach((q,i) => q.addEventListener("click", e => {
-  answer(i);
-  if (e.detail === 0) $(".source").focus({preventScroll:true});
-}));
-for (const button of all("[data-source]")) {
-  button.addEventListener("click", () => {
-    selectTab(0,true);
-    position(moments[Number(button.dataset.source)]);
-  });
-}
-player.addEventListener("click", () => playing ? pause() : play());
-next.addEventListener("click", () => {
-  if(active === 2) { position(0); answer(0); }
-  selectTab((active+1)%3,true);
-});
-seek.addEventListener("input", () => { pause(); position(Number(seek.value)); });
-document.addEventListener("visibilitychange", () => {if(document.hidden) pause();});
-for (const link of all("[data-demo]")) {
-  link.addEventListener("click", e => {
-    if(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    if (location.protocol !== "file:" && location.hash !== "#demo") history.pushState(null,"","#demo");
-    selectTab(0,true);
-    position(0);answer(0);
-    const small = matchMedia("(max-width:820px)").matches || innerHeight < $(".app").offsetHeight + 130;
-    $(small ? ".app" : "#demo").scrollIntoView({block:"center"});
-    if (!reduced.matches) play();
-  });
-}
-answer(0);position(0);
+$("#ask").onclick = () => show("chat",true);
 
+// Demo uses prepared examples only. No audio, account, permission or network calls.
+const cueElements = all(".cue");
+const topics = all(".topic");
+const prompts = all(".prompts button");
+const todos = all(".todo");
+const examples = [
+  {
+    lines:cueElements.map(el=>el.querySelector("p").textContent),
+    decision:$(".decision").textContent,
+    tasks:[["Обновить каталог","Марина · Четверг, вечер"],["Опубликовать сайт","Илья · Пятница, 10:00"]],
+    questions:[["Когда запуск?","В пятницу в 10:00. В четверг ещё будут готовить каталог.",2],
+      ["Что сделает Марина?","Обновит каталог к вечеру четверга, когда придут фотографии.",1]]
+  },
+  {
+    lines:["Запишем выпуск в студии?","Да, я забронирую её на вторник, на три часа дня.","Хорошо. Сегодня до обеда пришлю тебе вопросы для гостя.","Жду вопросы!"],
+    decision:"Первый выпуск подкаста записывают в студии во вторник в 15:00.",
+    tasks:[["Забронировать студию","Марина · На вторник, 15:00"],["Отправить вопросы","Илья · Сегодня до обеда"]],
+    questions:[["Где запись?","В студии. Марина забронирует её на вторник, на 15:00.",1],
+      ["Кто готовит вопросы?","Илья обещал отправить вопросы сегодня до обеда.",2]]
+  },
+  {
+    lines:["Какой вариант оставим?","Второй, с крупными фото. Я подготовлю макет к среде.","Тогда я покажу его команде в четверг после планёрки.","Да, так и сделаем."],
+    decision:"Выбрали второй вариант с крупными фотографиями.",
+    tasks:[["Подготовить макет","Марина · К среде"],["Показать макет команде","Илья · Четверг после планёрки"]],
+    questions:[["Какой макет выбрали?","Второй вариант, с крупными фотографиями.",1],
+      ["Когда показ?","Илья покажет команде макет в четверг после планёрки.",2]]
+  }
+];
+const checked = examples.map(()=>[false,false]);
+const selectedPrompt = examples.map(()=>0);
+let topic=0;
+function ask(index) {
+  selectedPrompt[topic]=index;
+  const [question,answer,source]=examples[topic].questions[index];
+  prompts.forEach((p,i)=>p.setAttribute("aria-pressed",String(p.textContent===question)));
+  $(".answer p").textContent=answer;
+  $(".answer button").textContent=cueElements[source].querySelector("time").textContent;
+  $(".answer button").dataset.source=String(source);
+}
+function choose(index) {
+  topic=index;
+  pause();
+  const ex=examples[index];
+  topics.forEach((btn,i)=>btn.setAttribute("aria-pressed",String(i===index)));
+  $("#topicSelect").value=String(index);
+  $("#meeting").textContent=$(".islandTitle").textContent=topics[index].textContent.trim();
+  $(".decision").textContent=ex.decision;
+  cueElements.forEach((row,i)=>row.querySelector("p").textContent=ex.lines[i]);
+  todos.forEach((row,i)=>{
+    const label=row.querySelector("span");
+    label.firstChild.textContent=ex.tasks[i][0];
+    label.querySelector("small").textContent=ex.tasks[i][1];
+    row.querySelector("input").checked=checked[index][i];
+  });
+  prompts.forEach((p,i)=>p.textContent=ex.questions[i][0]);
+  ask(selectedPrompt[topic]);
+  seek(0);
+}
+topics.forEach((btn,i)=>btn.onclick=()=>choose(i));
+$("#topicSelect").onchange=e=>choose(Number(e.target.value));
+prompts.forEach((p,i)=>p.onclick=()=>ask(i));
+todos.forEach((row,i)=>row.querySelector("input").onchange=e=>checked[topic][i]=e.target.checked);
+
+const slider = $(".waveTrack input");
+const player = $("#playButton");
+const seconds = cueElements.map(el=>Number(el.querySelector("time").textContent.slice(3)));
+const bars = Array.from({length:120},(_,i)=>{
+  const h=4+Math.abs(Math.sin(.17*i)*Math.cos(.041*i))*(15+18*Math.abs(Math.sin(46.7*i)));
+  return draw($(".bars"),"rect",{x:i*5,y:(38-h)/2,width:2.8,height:h,rx:1.4});
+});
+let timer;
+function seek(time) {
+  slider.value=String(time);
+  const position=seconds.filter(v=>v<=time).length-1;
+  $(".timer span").textContent=$(".islandTime span").textContent="00:"+String(time).padStart(2,"0");
+  $(".islandText").textContent=examples[topic].lines[position];
+  cueElements.forEach((c,i)=>c.classList.toggle("current",i===position));
+  bars.forEach((bar,i)=>bar.classList.toggle("past",i/bars.length<time/slider.max));
+}
+function pause() {
+  clearInterval(timer);
+  timer=null;
+  player.classList.remove("running");
+  player.setAttribute("aria-label","Показать реплики по порядку");
+}
+function start() {
+  pause();
+  show("talk");
+  if (slider.value===slider.max) seek(0);
+  player.classList.add("running");
+  player.setAttribute("aria-label","Пауза");
+  timer=setInterval(()=>{
+    seek(Number(slider.value)+1);
+    if (slider.value===slider.max) pause();
+  },1000);
+}
+player.onclick=()=>timer ? pause() : start();
+slider.oninput=()=>{show("talk");seek(Number(slider.value));};
+cueElements.forEach((c,i)=>c.querySelector("button").onclick=()=>seek(seconds[i]));
+for (const source of all("[data-source]")) {
+  source.onclick=()=>{
+    show("talk");
+    const i=Number(source.dataset.source);
+    seek(seconds[i]);
+    cueElements[i].querySelector("button").focus({preventScroll:true});
+  };
+}
+$(".showDemo").onclick=()=>{
+  show("talk");
+  seek(0);
+  if (!reduced.matches) start();
+};
+$(".islandOpen").onclick=()=>{
+  setIsland(false);
+  show("talk",true);
+};
+seek(Number(slider.value));
+document.addEventListener("visibilitychange",()=>{if (document.hidden) pause();});
 if ("IntersectionObserver" in window) {
-  const appear = new IntersectionObserver(entries => {
-    for(const entry of entries) if(entry.isIntersecting) {
-      entry.target.classList.remove("pending");
-      appear.unobserve(entry.target);
-    }
-  },{rootMargin:"0px 0px -2% 0px"});
-  for(const block of all(".reveal")) { block.classList.add("pending"); appear.observe(block); }
-  const onScreen = new IntersectionObserver(entries => {
-    for(const entry of entries){
-      if(entry.target === $(".app") && !entry.isIntersecting && playing) pause();
-      if(entry.target === art) art.classList.toggle("away",!entry.isIntersecting);
+  const observer = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (entry.target===island.parentElement) entry.target.classList.toggle("away",!entry.isIntersecting);
+      if (entry.target===$(".window") && !entry.isIntersecting) pause();
     }
   });
-  onScreen.observe($(".app"));onScreen.observe(art);
+  observer.observe(island.parentElement);
+  observer.observe($(".window"));
 }
