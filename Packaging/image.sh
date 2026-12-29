@@ -10,7 +10,7 @@ mkdir -p out/release.noindex
 dest="$PWD/out/release.noindex"
 product="Shini"
 if [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == com.shinigamiyo.shini.light.studio ]]; then
-    product="Shini Light Studio"
+    product="Recap"
 fi
 file="${product// /-}-$version-arm64.dmg"
 stage=$(mktemp -d "$dest/stage.XXXXXXXX")

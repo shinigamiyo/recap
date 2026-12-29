@@ -73,8 +73,8 @@ struct CallControls: View {
     }
 
     private var revealButton: some View {
-        Button("Открыть Shini Light", systemImage: "arrow.up.right", action: island.showApp)
-            .labelStyle(.iconOnly).buttonStyle(IslandKey(icon: true)).help("Открыть Shini Light")
+        Button("Открыть \(AppProfile.displayName)", systemImage: "arrow.up.right", action: island.showApp)
+            .labelStyle(.iconOnly).buttonStyle(IslandKey(icon: true)).help("Открыть \(AppProfile.displayName)")
     }
 
     @ViewBuilder private var suggestion: some View {
@@ -175,7 +175,7 @@ struct CallControls: View {
                     else if let warning = island.warning { Text(warning).foregroundStyle(.orange) }
                     else if let line = draft.visible.last { Text(line.text).truncationMode(.head) }
                     else if draft.enabled { Text(draft.status) }
-                    else { Button("Включить реплики в Shini", action: island.showApp).foregroundStyle(Paper.sky) }
+                    else { Button("Включить реплики в \(AppProfile.displayName)", action: island.showApp).foregroundStyle(Paper.sky) }
                 }.font(.system(size: 13.5, weight: .medium)).lineLimit(2).lineSpacing(1.5)
             }.padding(.horizontal, 3).padding(.top, 2)
         }
@@ -224,7 +224,7 @@ struct IslandTransport: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            let label = room ? "Только микрофон" : muted ? "Включить микрофон Shini" : "Отключить микрофон Shini"
+            let label = room ? "Только микрофон" : muted ? "Включить микрофон \(AppProfile.displayName)" : "Отключить микрофон \(AppProfile.displayName)"
             Button(label, systemImage: muted ? "mic.slash.fill" : "mic.fill", action: mic)
                 .labelStyle(.iconOnly).buttonStyle(IslandKey(kind: muted ? .amber : .base, icon: true))
                 .disabled(room).help(room ? "В режиме микрофона используйте паузу" : label)

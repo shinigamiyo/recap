@@ -1,6 +1,6 @@
-# Shini Light Studio для macOS
+# Recap для macOS
 
-Это отдельная локальная сборка для Mac с чипом Apple и macOS 15 или новее. У неё собственные настройки, библиотека и служба Связки ключей. Идентификатор приложения `com.shinigamiyo.shini.light.studio`. Записи сохраняются в `~/Library/Application Support/Shini Light Studio/Meetings`. Установка поверх Shini Light не требуется.
+Recap работает на Mac с чипом Apple M1 или новее и macOS 15+. При обновлении с Shini Light Studio 0.8.0 сохраняются библиотека, настройки и служба Связки ключей. Идентификатор приложения `com.shinigamiyo.shini.light.studio`. Записи сохраняются в `~/Library/Application Support/Shini Light Studio/Meetings`. Установка поверх Shini Light не требуется.
 
 ## Проекты
 
@@ -18,9 +18,9 @@
 
 ## Распознавание речи
 
-При открытии раздела «Настройки» → «Транскрипция» Studio проверяет известные папки моделей Parakeet и Whisper. Сначала ищет у себя, затем в Shini Light, Shini и среди совместимых версий OpenBot. Приложение читает только файлы нужных моделей в этих папках. Поиска по личным файлам нет.
+При открытии раздела «Настройки» → «Транскрипция» Recap проверяет известные папки моделей Parakeet и Whisper. Сначала ищет у себя, затем в Shini Light, Shini и среди совместимых версий OpenBot. Приложение читает только файлы нужных моделей в этих папках. Поиска по личным файлам нет.
 
-Если в строке указано «Найдена в Shini», нажмите «Использовать». Для комплекта в самой Studio кнопка называется «Выбрать». Приложение проверит целостность файлов и запуск распознавания. Если исходную модель удалили, при попытке подключения программа покажет ошибку. Для загрузки нужен отдельный выбор «Скачать и выбрать».
+Если в строке указано «Найдена в Shini», нажмите «Использовать». Для комплекта в самом Recap кнопка называется «Выбрать». Приложение проверит целостность файлов и запуск распознавания. Если исходную модель удалили, при попытке подключения программа покажет ошибку. Для загрузки нужен отдельный выбор «Скачать и выбрать».
 
 ### TinyASR от Telegram
 
@@ -40,11 +40,11 @@
 
 ```sh
 SHINI_STUDIO=1 bash Packaging/light.sh
-codesign --verify --deep --strict "out/build.noindex/studio/Shini Light Studio.app"
+codesign --verify --deep --strict "out/build.noindex/studio/Recap.app"
 ```
 
 Первая сборка загружает зависимости для обработки звука и текста. Если CMake лежит вне PATH, задайте путь к исполняемому файлу в переменной `CMAKE`. В архив входят TinyASR, TinyLID и Silero VAD. Остальные модели подключаются отдельно. Сборка подписана локально без нотарификации Apple. Скрипт не устанавливает приложение и не публикует его.
 
 ## Устройство островка
 
-Примером служили [переходы OpenBot](https://github.com/openbot-hub/openbot/blob/main/packages/ui/src/features/dynamic-island/openbot-dynamic-island-motion.ts) и [контур островка](https://github.com/openbot-hub/openbot/blob/main/packages/ui/src/features/dynamic-island/dynamic-island.css). В Shini за геометрию отвечает `Sources/Shini/Island/IslandMotion.swift`. Окно AppKit обновляется при изменении границ, а внутри него рисуется контур SwiftUI. При смене направления переход начинается с текущего кадра. Таймер остаётся в верхней строке, кнопки и реплика проявляются уже внутри раскрывающегося контура.
+Примером служили [переходы OpenBot](https://github.com/openbot-hub/openbot/blob/main/packages/ui/src/features/dynamic-island/openbot-dynamic-island-motion.ts) и [контур островка](https://github.com/openbot-hub/openbot/blob/main/packages/ui/src/features/dynamic-island/dynamic-island.css). В Recap за геометрию отвечает `Sources/Shini/Island/IslandMotion.swift`. Окно AppKit обновляется при изменении границ, а внутри него рисуется контур SwiftUI. При смене направления переход начинается с текущего кадра. Таймер остаётся в верхней строке, кнопки и реплика проявляются уже внутри раскрывающегося контура.

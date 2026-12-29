@@ -153,7 +153,7 @@ struct SpeechCatalogView: View {
             }
             if item.owned && !selected {
                 Button { removing = item } label: { Image(systemName: "trash").frame(width: 24, height: 28) }
-                    .buttonStyle(RowStyle()).help("Убрать из Shini")
+                    .buttonStyle(RowStyle()).help("Убрать из \(AppProfile.displayName)")
             }
         }.padding(.horizontal, 6).frame(minHeight: 62)
             .background(selected ? Paper.selected.opacity(0.45) : .clear, in: RoundedRectangle(cornerRadius: 9))

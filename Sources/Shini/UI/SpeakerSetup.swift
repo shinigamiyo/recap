@@ -61,10 +61,10 @@ struct SpeakerSetup: View {
             if ready, let meeting {
                 Text(meeting.lines.contains { $0.voice != nil }
                      ? "Нажмите на имя собеседника, чтобы исправить его во всей встрече или в одной реплике."
-                     : "Shini отметит, кто говорил в звонке. Имена можно добавить после обработки на Mac.")
+                     : "\(AppProfile.displayName) отметит, кто говорил в звонке. Имена можно добавить после обработки на Mac.")
             } else {
                 Text(pack == .fluid
-                     ? "FluidAudio использует pyannote Community-1 на Mac. Попробуйте его, если Shini путает похожие голоса."
+                     ? "FluidAudio использует pyannote Community-1 на Mac. Попробуйте его, если \(AppProfile.displayName) путает похожие голоса."
                      : "SpeakerKit учитывает перебивания. Если два человека говорят одновременно, спорные слова остаются без подписи.")
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Только на этом Mac · без отправки аудио и оплаты API").font(.callout).foregroundStyle(Paper.muted)

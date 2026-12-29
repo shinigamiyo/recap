@@ -12,9 +12,9 @@ info = plistlib.loads((root / "Info.plist").read_bytes())
 template = plistlib.loads((source / "Packaging/Info.plist").read_bytes())
 studio = info["CFBundleIdentifier"] == "com.shinigamiyo.shini.light.studio"
 if studio:
-    product = "Shini Light Studio"
+    product = "Recap"
     template.update(CFBundleName=product, CFBundleExecutable=product, CFBundleDisplayName=product,
-                    CFBundleIdentifier="com.shinigamiyo.shini.light.studio", CFBundleVersion="27",
+                    CFBundleIdentifier="com.shinigamiyo.shini.light.studio", CFBundleVersion="28",
                     CFBundleShortVersionString=(source / "Packaging/Studio.version").read_text().strip())
 assert info == template
 assert info["LSMinimumSystemVersion"] == "15.0"
@@ -35,7 +35,7 @@ if studio:
                       "TinyASR/en-ru-uk.tzf", "TinyASR/silero_vad.onnx", "TinyASR/tinylid.bin"})
     if (root / "Resources/TinyASR/Rust-COPYRIGHT-library.html").is_file():
         resources.add("TinyASR/Rust-COPYRIGHT-library.html")
-    for filename, origin in [("ShiniBuddy.png", "ChatUI/studio/shini.png"), ("Shini.icns", "Packaging/Light.icns"),
+    for filename, origin in [("ShiniBuddy.png", "ChatUI/studio/shini.png"), ("Shini.icns", "Packaging/Recap.icns"),
                              ("ort.config", "Packaging/Speech/ort.config"), ("Inter-LICENSE", "ChatUI/studio/fonts/LICENSE"),
                              ("TinyASR/Attribution.md", "Packaging/TinyASR/Attribution.md")]:
         assert (root / "Resources" / filename).read_bytes() == (source / origin).read_bytes(), filename

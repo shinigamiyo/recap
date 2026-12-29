@@ -95,7 +95,7 @@ package extension Library {
 
     func storeProjects(_ catalog: ProjectCatalog) throws -> ProjectCatalog {
         guard try readProjects().revision == catalog.revision else {
-            throw Problem("Список проектов уже изменён. Откройте Studio заново.")
+            throw Problem("Список проектов уже изменён. Откройте \(AppProfile.displayName) заново.")
         }
         var copy = catalog
         copy.revision = UUID()

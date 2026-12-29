@@ -340,7 +340,7 @@ struct LibraryView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 ShiniMark()
-                Text("Shini").font(.system(size: 24, weight: .bold)).tracking(-1)
+                Text(AppProfile.displayName).font(.system(size: 24, weight: .bold)).tracking(-1)
                 Spacer()
                 Button {
                     appearance = scheme == .light ? .dark : .light

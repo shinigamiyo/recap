@@ -1,0 +1,111 @@
+.fu.fbt-tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.fbt-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  max-width: 100%;
+  border-radius: 17px;
+  padding: 4px;
+  background: #e9edf4;
+  border: 1px solid #12214008;
+  box-shadow: inset 0 1px 2px #1221400b;
+  flex-wrap: wrap;
+}
+.fbt-strip button {
+  color: #485467;
+  min-height: 38px;
+  flex: auto;
+  min-width: 40px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 530;
+}
+.fbt-strip button[aria-checked="true"] {
+  color: #102041;
+  box-shadow:
+    0 1px 3px #17294b24,
+    0 1px 8px #17294b0a;
+  background: white;
+}
+.fbt-strip button[aria-checked="true"] svg {
+  color: #095edc;
+}
+.fbt-strip button:hover {
+  color: #0d51c1;
+}
+@container fu (max-width:315px) {
+  .fbt-strip button span {
+    display: none;
+  }
+  .fbt-strip button {
+    padding-inline: 11px;
+  }
+}
+
+.fwpins .fu-line > b {
+  font-size: 16px;
+}
+.fwpins .fu-line > span {
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--fu-cloud);
+}
+.fwpins form,
+.fwp-list > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fwpins form button {
+  width: 39px;
+  height: 39px;
+  flex: none;
+}
+.fwp-list {
+  display: grid;
+  gap: 3px;
+}
+.fwp-list > div {
+  border-radius: 13px;
+}
+.fwp-list > div[data-active="true"] {
+  background: var(--fu-hit);
+}
+.fwp-list .fwp-jump {
+  justify-content: flex-start;
+  text-align: left;
+  flex: 1;
+  padding: 9px 5px;
+  min-height: 44px;
+}
+.fwp-jump code {
+  flex: none;
+  padding: 4px 7px;
+  background: #edf3ff;
+  color: var(--fu-link);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.fwp-list button:not(.fwp-jump) {
+  width: 38px;
+  min-height: 40px;
+  border-radius: 12px;
+  color: var(--fu-muted);
+}
+.fwp-list button:not(.fwp-jump):hover {
+  background: #ffedef;
+  color: #a82132;
+}
+.fwp-jump:hover {
+  color: var(--fu-link);
+}
+@media (pointer: coarse) {
+  .fwpins input {
+    font-size: 16px;
+  }
+}

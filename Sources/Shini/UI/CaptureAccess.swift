@@ -9,7 +9,7 @@ struct CaptureAccess: Equatable {
     var screen = CGPreflightScreenCaptureAccess()
     var ready: Bool { screen && microphone == .authorized }
 
-    static let denied = "macOS не разрешила Shini записать звук приложения."
+    static let denied = "macOS не разрешила \(AppProfile.displayName) записать звук приложения."
     static func message(_ error: Error) -> String {
         let ns = error as NSError
         if ns.domain == SCStreamErrorDomain && ns.code == SCStreamError.Code.userDeclined.rawValue {
@@ -103,7 +103,7 @@ struct AccessSheet: View {
     @ObservedObject private var status = PermissionStatus.shared
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Разрешения Shini").font(.title2.bold())
+            Text("Разрешения \(AppProfile.displayName)").font(.title2.bold())
             CaptureAccessView()
             Divider()
             HStack {
@@ -145,14 +145,14 @@ struct CaptureAccessView: View {
                 Divider()
                 row("Запись экрана и системного звука", access.screen,
                     ask: !access.screen, pane: "ScreenCapture")
-                Text("Shini записывает ваш голос и звук выбранного приложения. Изображение не сохраняется.")
+                Text("\(AppProfile.displayName) записывает ваш голос и звук выбранного приложения. Изображение не сохраняется.")
                     .font(.callout).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
                 if !access.ready || recovery {
                     DisclosureGroup("Переключатель уже включён?", isExpanded: $help) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Перезапустите Shini. Если доступ не появился после обновления, в настройках микрофона выключите и включите Shini. В списке записи экрана уберите прежний Shini кнопкой «−» и добавьте текущий через «+».")
+                            Text("Перезапустите \(AppProfile.displayName). Если доступ не появился после обновления, в настройках микрофона выключите и включите \(AppProfile.displayName). В списке записи экрана уберите прежний \(AppProfile.displayName) кнопкой «−» и добавьте текущий через «+».")
                                 .font(.callout).fixedSize(horizontal: false, vertical: true)
-                            Button("Показать текущий Shini в Finder") {
+                            Button("Показать текущий \(AppProfile.displayName) в Finder") {
                                 NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
                             }
                         }.padding(.top, 6)
@@ -201,7 +201,7 @@ struct CaptureAccessView: View {
     private func check() {
         status.refresh()
         guard access.ready else {
-            result = "Выдайте недостающий доступ и вернитесь в Shini."
+            result = "Выдайте недостающий доступ и вернитесь в \(AppProfile.displayName)."
             return
         }
         checking = true

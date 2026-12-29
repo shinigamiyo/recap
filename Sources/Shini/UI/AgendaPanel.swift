@@ -1,3 +1,4 @@
+import ShiniCore
 import SwiftUI
 
 /// The view only receives the day's rows. EventKit objects and meeting audio
@@ -391,7 +392,7 @@ struct AgendaPanel: View {
                     Text(problem).foregroundStyle(ink.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 if authorized {
-                    Text("Показывать в Shini").font(.system(size: 15, weight: .semibold))
+                    Text("Показывать в \(AppProfile.displayName)").font(.system(size: 15, weight: .semibold))
                     if sources.isEmpty {
                         Text("Календари пока не появились. Проверьте синхронизацию в Календаре Mac.")
                             .foregroundStyle(ink.muted).fixedSize(horizontal: false, vertical: true)
@@ -415,7 +416,7 @@ struct AgendaPanel: View {
                     }
                 } else {
                     Text("Доступ к расписанию").font(.system(size: 15, weight: .semibold))
-                    Text("macOS запросит полный доступ. Shini только читает события из календарей, которые вы выберете.")
+                    Text("macOS запросит полный доступ. \(AppProfile.displayName) только читает события из календарей, которые вы выберете.")
                         .foregroundStyle(ink.muted).fixedSize(horizontal: false, vertical: true)
                     primary(blocked ? "Настроить доступ в macOS" : "Выбрать календари Mac", action: request)
                 }

@@ -47,7 +47,7 @@ final class IslandController: NSObject, ObservableObject {
         panel.hasShadow = true
         panel.isMovable = false
         panel.becomesKeyOnlyIfNeeded = true
-        panel.title = "Островок Shini"
+        panel.title = "Островок \(AppProfile.displayName)"
         panel.isFloatingPanel = true
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false

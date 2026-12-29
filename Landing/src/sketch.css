@@ -1,0 +1,69 @@
+/* Paper sits over the interactive window. The hand is outside the clip
+   and has the same 3D transform, so the tip meets the lines at every size. */
+.studio-panel{position:relative;isolation:isolate}
+.sketch,.artist{z-index:10;display:none;pointer-events:none;position:absolute;inset:0;user-select:none}
+.sketch{
+  width:100%;height:100%;
+  --sheet:#fcfdff;--wash:#e1eeff;--lead:#294c89;
+  color:#547dc3;font-family:Onest,system-ui,sans-serif;letter-spacing:-.03em
+}
+[data-theme=dark] .sketch{--sheet:#14213a;--wash:#233756;--lead:#c3dafe;color:#81aef0}
+.sketch text{stroke:none;fill:var(--lead);letter-spacing:-.032em}
+.sketch .wash{stroke:none;fill:var(--wash)}
+.sketch[data-layout=phone] .draft-wide,.sketch:not([data-layout=phone]) .draft-phone{display:none}
+.sketch .lead{stroke-dasharray:1 1}
+.sketch .border{stroke-width:4}
+.sketch .blue{stroke:var(--sky);stroke-width:5}
+.sketch .graphite{stroke-width:9;opacity:.46}
+.sketch .pencil{stroke:var(--sky);stroke-width:6.2}
+.sketch .seam{stroke:#89d4ff;stroke-width:4}
+.ink-ring{
+  stroke:#72c6ff;stroke-width:5;stroke-dasharray:1 1;stroke-linecap:round;
+  filter:drop-shadow(0 1px 5px #3080ff88)
+}
+.studio-frame[data-screen=summary][data-ink]:not([data-ink=ready]) .sketch{display:block}
+.studio-frame[data-screen=summary][data-ink=waiting] .draft-lines{opacity:0}
+.studio-frame[data-screen=summary][data-ink=waiting] .sketch{background:var(--sheet)}
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .studio-tour:target .studio-frame[data-screen=summary]:not([data-ink]) .shot-plane{animation:wait-sheet 1.2s steps(1) backwards}
+  @keyframes wait-sheet{from{opacity:0}to{opacity:1}}
+}
+.studio-frame[data-ink=ready] .draft,.studio-frame[data-ink=ready] .seam{visibility:hidden}
+.studio-frame[data-ink=ready] .ink-ring{stroke-dashoffset:0!important}
+.studio-frame[data-ink]:not([data-ink=ready]) .sd-ink{visibility:hidden}
+.studio-frame[data-screen=summary][data-ink]:not([data-ink=ready]) .sd-scroll{overflow:hidden}
+.studio-frame[data-ink]:is([data-ink=waiting],[data-ink=outline],[data-ink=details],[data-ink=paper]) .sd-desk{pointer-events:none}
+.sd-phrase[data-current=true]{animation:sd-select .88s var(--ease)}
+@keyframes sd-select{from{background:var(--sd-hit);box-shadow:inset 7px 0 var(--sd-blue);transform:translateX(6px)}}
+.studio-frame[data-ink=ready] .sd-ink{animation:ink-settle .52s var(--ease)}
+@keyframes ink-settle{from{filter:drop-shadow(0 0 6px #398bff75)}to{filter:none}}
+.studio-frame:has(.source-pin:hover) .ink-ring{stroke:#fff}
+.artist{
+  --weight:1;
+  width:0;height:0;transform-origin:0 0;opacity:0;
+}
+.studio-frame[data-screen=summary][data-ink]:not([data-ink=ready]) .artist{display:block}
+.artist .stylus{opacity:1;width:clamp(245px,44vw,620px)}
+.artist .stylus::before{
+  opacity:calc(.56 + .4 * var(--weight));
+  transform:rotate(12deg) translateY(calc(24px * (1 - var(--weight)))) skew(-12deg)
+}
+.pencil-contact{
+  position:absolute;top:0;left:0;translate:-50% -50%;width:7px;aspect-ratio:1;border-radius:50%;
+  box-shadow:0 0 0 6px #598fff28,0 0 19px 6px #518fff79;opacity:var(--weight);background:var(--sky)
+}
+@media(prefers-reduced-motion:no-preference) and (min-height:540px) {
+  /* Normal browser scroll. Reserve a short stretch during which the
+     window stays in sight as a single composition. */
+  .studio-panel{position:sticky;top:20px}
+  .studio-tour::after{display:block;content:"";height:clamp(184px,40svh,400px)}
+}
+@media(max-width:560px){
+  .sketch .draft-lines{stroke-width:3.6}
+  .ink-ring{stroke-width:7}
+  .artist .stylus{width:clamp(228px,68vw,348px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .studio-frame .artist,.studio-frame .draft,.studio-frame .seam{display:none!important}
+  .studio-frame .ink-ring{stroke-dashoffset:0!important}
+}

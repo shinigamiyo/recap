@@ -1,4 +1,5 @@
 SHELL := /bin/bash
+.DEFAULT_GOAL := recap-app
 SIGN_IDENTITY ?= -
 APP := out/build.noindex/Shini.app
 PRODUCTS := out/DerivedData/Build/Products/Release
@@ -98,8 +99,8 @@ check-profile:
 		trap 'rm -rf "$$temp"' EXIT; \
 		CFFIXED_USER_HOME="$$temp" HOME="$$temp" out/checks/light-profile
 
-.PHONY: public-notebook release
-release:
+.PHONY: public-notebook release-legacy
+release-legacy:
 	bash Packaging/Speech/fetch.sh
 	$(MAKE) public-notebook SIGN_IDENTITY=- SHERPA_DIR=out/sherpa/lib SHERPA_LICENSES=out/sherpa/licenses
 	bash Packaging/image.sh "$(SPEECH_APP)"
@@ -149,3 +150,18 @@ check-team:
 	@set -e; temp=$$(mktemp -d "$$PWD/out/team-checks/check-home.XXXXXXXX"); \
 		trap 'rm -rf "$$temp"' EXIT; \
 		CFFIXED_USER_HOME="$$temp" HOME="$$temp" out/team-checks/review
+
+.PHONY: recap-app recap release check-recap
+recap-app:
+	SHINI_STUDIO=1 bash Packaging/light.sh
+
+release: recap
+recap: recap-app
+	bash Packaging/image.sh "out/build.noindex/studio/Recap.app"
+
+check-recap:
+	mkdir -p out/checks
+	swiftc $(filter-out -O,$(LITE_FLAGS)) -D SHINI_LIGHT -D SHINI_STUDIO -module-name RecapCheck Sources/ShiniCore/*/*.swift Tests/Native/RecapProfileCheck.swift -o out/checks/recap-profile
+	@set -e; temp=$$(mktemp -d "$$PWD/out/check-home.XXXXXXXX"); \
+		trap 'rm -rf "$$temp"' EXIT; \
+		CFFIXED_USER_HOME="$$temp" HOME="$$temp" out/checks/recap-profile

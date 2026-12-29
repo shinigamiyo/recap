@@ -61,7 +61,7 @@ struct IslandStatus {
         case .result: return demo ? "Проба завершена" : "Запись сохранена"
         case .attention: return "Проверьте запись"
         case .call: return "Подготовить запись звонка"
-        case .idle: return "Shini Light"
+        case .idle: return AppProfile.displayName
         }
     }
 }
@@ -200,7 +200,7 @@ struct IslandHeader: View {
 
     private var title: String {
         switch status.mode {
-        case .idle: return "Shini"
+        case .idle: return AppProfile.displayName
         case .call: return "Звонок"
         case .result: return "Готово"
         case .attention: return "Проверить"

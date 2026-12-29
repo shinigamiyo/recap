@@ -89,7 +89,7 @@ const templateFor = event => {
 };
 const models=[{id:"sample",title:"Демоответы",ready:true,visible:true,cloud:false,detail:"По репликам примера"}];
 const systemTheme=matchMedia("(prefers-color-scheme: dark)");
-const settings={theme:"Светлая",version:"0.8.0 · Демо",island:true,dock:true,voices:false,voiceSize:"",voiceEngine:"SpeakerKit",voiceEngines:[],
+const settings={theme:"Светлая",version:"0.8.1 · Демо",island:true,dock:true,voices:false,voiceSize:"",voiceEngine:"SpeakerKit",voiceEngines:[],
   haptics:true,suggest:true,external:false,idle:false,showText:true,showResult:true,left:false,autoHide:true,foregroundOnly:false,whisperX:false,
   chatTitle:"Демоответы",summaryTitle:"Итоги примера",speechTitle:"Готовый текст",speechReady:true,summaryReady:true,chatReady:true,
   terms:[],speechAvailable:true,models,speech:[{id:"prepared",name:"Готовый текст",ready:true,active:true,size:""}],current:"sample",summary:"sample",standard:"sample",levels:["Обычный"],effort:"Обычный"};

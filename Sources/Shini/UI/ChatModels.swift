@@ -250,7 +250,7 @@ struct ChatModelSettings: View {
                 .font(.caption).foregroundStyle(!error.isEmpty ? Color.red : Paper.muted)
             Divider()
             Label("Доступ к связке ключей", systemImage: "lock").font(.headline)
-            Text("Если macOS попросит пароль связки «Вход» для Shini, выберите «Разрешать всегда», чтобы не подтверждать каждый запрос. Пароль вводите только в системном окне.")
+            Text("Если macOS попросит пароль связки «Вход» для \(AppProfile.displayName), выберите «Разрешать всегда», чтобы не подтверждать каждый запрос. Пароль вводите только в системном окне.")
                 .foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
             Link("Создать ключ OpenAI ↗", destination: URL(string: "https://platform.openai.com/api-keys")!)
             Spacer()

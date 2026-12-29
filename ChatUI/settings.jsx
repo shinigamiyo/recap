@@ -35,7 +35,7 @@ const island = [
   ["Итоги после встречи","showResult"], ["Отклик трекпада","haptics"]
 ];
 const dock = [
-  ["Показывать во время встречи","dock"], ["Только в Shini","foregroundOnly"],
+  ["Показывать во время встречи","dock"], ["Только в Recap","foregroundOnly"],
   ["Разместить слева","left"], ["Скрывать автоматически","autoHide"]
 ];
 
@@ -73,7 +73,7 @@ function General(p) {
     <h3>Расписание и итоги</h3>
     <div class="rowGroup">
       <RowStyle name="Календари" hint="Подключить Google или выбрать календари Mac" icon="calendar-days" go={()=>post("agenda")} external disabled={desk().busy}/>
-      <Toggle label="Напомнить за две минуты" hint="В окне Shini перед встречей из календаря" checked={desk().reminders} change={()=>post("agendaReminders")}/>
+      <Toggle label="Напомнить за две минуты" hint="В окне Recap перед встречей из календаря" checked={desk().reminders} change={()=>post("agendaReminders")}/>
       <Toggle label="Готовить итоги после записи" hint="При наличии установленных локальных моделей речи и текста. Без отправки в облако." checked={desk().autoReview} change={()=>post("autoLocalReview")} disabled={desk().busy}/>
     </div>
     <h3>Система</h3>
@@ -137,7 +137,7 @@ function VoiceOptions() {
     </div>
     <p aria-live="polite">{!prefs().voices ? "Установите модель или выберите другую в списке моделей."
       : engine() === "FluidAudio" ? "FluidAudio использует pyannote Community-1. Для отдельной встречи можно выбрать SpeakerKit."
-      : "SpeakerKit учитывает перебивания. Если два голоса звучат одновременно, Shini отметит спорные реплики."}</p>
+      : "SpeakerKit учитывает перебивания. Если два голоса звучат одновременно, Recap отметит спорные реплики."}</p>
   </>;
 }
 
@@ -176,7 +176,7 @@ export function Settings(p) {
         }</For>
         <Show when={!matches().length}><div class="blank">Ничего не найдено</div></Show>
       </nav>
-      <small>Shini Light {prefs().version}</small>
+      <small>Recap {prefs().version}</small>
     </div>
     <div class="prefsPage" ref={page}>
       <div class="prefsInner">
@@ -216,21 +216,21 @@ export function Settings(p) {
               <For each={[
                 ["audio-waveform","Разделите голоса","В меню встречи выберите «Голоса и текст» → «Уточнить голоса…». Включите сравнение с согласия участников."],
                 ["users","Подпишите реплику","Проверьте голос на слух. Нажмите на подпись, укажите имя и отметьте «Запомнить голос»."],
-                ["key-round","Проверьте имя на следующей встрече","При сравнении с той же моделью Shini предложит имя. Вы решаете, подходит ли оно."]
+                ["key-round","Проверьте имя на следующей встрече","При сравнении с той же моделью Recap предложит имя. Вы решаете, подходит ли оно."]
               ]}>{([icon,title,hint]) => <div class="statRow">
                 <span class="rowIcon"><Glyph name={icon}/></span><span class="rowText">{title}<small>{hint}</small></span>
               </div>}</For>
             </div>
           </Show>
           <Show when={p.section === "Словарь"}>
-            <p>Укажите, как писать имена, названия и термины, которые Shini слышит неправильно.</p>
+            <p>Укажите, как писать имена, названия и термины, которые Recap слышит неправильно.</p>
             <div class="rowGroup"><For each={prefs().terms}>{pair=><div class="statRow">{pair[0]}<b>→ {pair[1]}</b></div>}</For></div>
           </Show>
           <Show when={p.section === "Ключ OpenAI"}>
             <p>Ключ нужен для платных запросов к OpenAI. Он хранится в Связке ключей macOS. Локальные модели работают без него.</p>
           </Show>
           <Show when={p.section === "Расходы"}><Usage/></Show>
-          <Show when={p.section === "Агенты"}><p>Здесь можно выбрать получателей материалов встречи. Перед отправкой Shini покажет текст для проверки.</p></Show>
+          <Show when={p.section === "Агенты"}><p>Здесь можно выбрать получателей материалов встречи. Перед отправкой Recap покажет текст для проверки.</p></Show>
           <Button class={route() || ["Расходы","Островок","Боковая панель"].includes(p.section) ? "secondary" : "primary"}
             disabled={desk().busy} onClick={more}>{node()[3]}<Glyph name="arrow-up-right"/></Button>
         </>}>

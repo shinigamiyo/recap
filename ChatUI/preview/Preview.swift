@@ -2,14 +2,14 @@ import SwiftUI
 import WebKit
 import UniformTypeIdentifiers
 
-// An isolated host for the offline example. No Shini workspace, credentials,
+// An isolated host for the offline example. No Recap workspace, credentials,
 // calendar, microphone or speech runtime is initialized in this target.
 @main
-struct ShiniLightPreview: App {
+struct RecapPreview: App {
     @StateObject private var surface = PreviewSurface()
 
     var body: some Scene {
-        Window("Shini Light · Деморежим", id: "local-example") {
+        Window("Recap · Деморежим", id: "local-example") {
             SampleWindow(host: surface)
                 .frame(minWidth: 760, minHeight: 570)
                 .preferredColorScheme(surface.theme)
@@ -86,7 +86,7 @@ struct SampleWindow: NSViewRepresentable {
            let contents = try? String(contentsOf: source, encoding: .utf8) {
             view.loadHTMLString(contents, baseURL: nil)
         } else {
-            view.loadHTMLString("<p>Не удалось открыть встроенный пример. Откройте файл Shini Light.html.</p>", baseURL: nil)
+            view.loadHTMLString("<p>Не удалось открыть встроенный пример. Откройте файл Recap.html.</p>", baseURL: nil)
         }
         return view
     }

@@ -140,7 +140,7 @@ struct ConfirmSheet: View {
                     }
                     Toggle("Участники согласны на сравнение голосов", isOn: $compare)
                     Text(compare ? "Проверьте подсказки имён в транскрипции. Чтобы запомнить голос, нажмите на подпись реплики."
-                                 : "Без согласия Shini не обращается к сохранённым образцам.")
+                                 : "Без согласия \(AppProfile.displayName) не обращается к сохранённым образцам.")
                         .font(.caption).foregroundStyle(Paper.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 Text("Ручные правки сохранятся. Спорные слова могут остаться без подписи. После обработки итоги и главы нужно создать заново.")
@@ -212,7 +212,7 @@ struct ConfirmSheet: View {
                     if engine.offline != nil {
                         Text("Звук останется на Mac. Время реплик указано по началу фрагмента.")
                     } else {
-                        Text((speech ? ModelPack.speech.title : engine.textModel?.title ?? ModelPack.summary.title) + " · обработка внутри Shini.")
+                        Text((speech ? ModelPack.speech.title : engine.textModel?.title ?? ModelPack.summary.title) + " · обработка внутри \(AppProfile.displayName).")
                     }
                 case .openAI:
                     Text("В OpenAI будут отправлены \(payload). API оплачивается отдельно от ChatGPT.")

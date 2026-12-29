@@ -94,7 +94,7 @@ function Header(p) {
       <Show when={page().project}><span class="crumb"><Glyph name="chevron-right"/><Glyph name="folder"/><span class="cut">{page().project}</span></span></Show>
       <div class="spacer"/>
       <Show when={!chatOpen()}><Button class="outline askShini" onClick={toggleChat}>
-        <Glyph name="sparkles"/>Спросить Shini
+        <Glyph name="sparkles"/>Спросить Recap
       </Button></Show>
       <MeetingMenu/>
     </div>
@@ -217,8 +217,8 @@ function Document(p) {
     <Show when={page().audio}><Player/></Show>
   </div>
   <Show when={chatOpen()}>
-    <div class="assistantPane" role="complementary" aria-label="Чат с Shini">
-      <div class="chatHeading"><Glyph name="sparkles"/>Спросить Shini<div class="spacer"/>
+    <div class="assistantPane" role="complementary" aria-label="Чат с Recap">
+      <div class="chatHeading"><Glyph name="sparkles"/>Спросить Recap<div class="spacer"/>
         <IconButton label="Закрыть чат" icon="x" onClick={()=>{openChat(false);post("panel",panel())}}/>
       </div>
       <Show when={page().project}>

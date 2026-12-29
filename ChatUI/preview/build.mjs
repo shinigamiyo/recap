@@ -29,9 +29,9 @@ const html=[
   '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width,initial-scale=1">',
   '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'nonce-'+nonce+'\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; media-src data: blob:; connect-src \'none\'; base-uri \'none\'; form-action \'none\'">',
-  '<title>Shini Light · Интерактивный пример</title><style>'+read("preview.css")+'</style></head><body>',
+  '<title>Recap · Интерактивный пример</title><style>'+read("preview.css")+'</style></head><body>',
   wrap(offline),wrap(bundle.replace(native,"window.shiniPreviewBridge")),
   '</body></html><!--\n'+credits+'\n-->'
 ].join("\n");
-writeFileSync(join(out,"Shini Light.html"),html);
-console.log("Shini Light.html",Buffer.byteLength(html),"bytes");
+writeFileSync(join(out,"Recap.html"),html);
+console.log("Recap.html",Buffer.byteLength(html),"bytes");

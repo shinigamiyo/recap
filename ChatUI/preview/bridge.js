@@ -197,7 +197,7 @@ function receive({action:a,value:v=""}){
     case "rowRemove":case "remove":return removePanel(a==="remove"?m:findMeeting(v),false);
     case "rowRemoveAudio":case "removeAudio":return removePanel(a==="removeAudio"?m:findMeeting(v),true);
     case "access":return showText("Проверка звука","В приложении здесь проверяется микрофон и звук собеседников. Демо не запрашивает доступ к аудио.",false);
-    default:return notice("Эта функция доступна в полной версии Shini Light.");
+    default:return notice("Эта функция доступна в полной версии Recap.");
   }
   renderDesk();
 }

@@ -169,10 +169,10 @@ struct StartSheet: View {
             return "Выберите источник звука. Запись начнётся только после подтверждения согласия участников."
         }
         if !source.room && !mute {
-            return "Shini пишет ваш микрофон независимо от кнопки в звонке."
+            return "\(AppProfile.displayName) пишет ваш микрофон независимо от кнопки в звонке."
         }
         return source.room ? "Звуки приложений не записываются." :
-            "На встрече микрофон выключен. Для проверки звука Shini запишет и микрофон."
+            "На встрече микрофон выключен. Для проверки звука \(AppProfile.displayName) запишет и микрофон."
     }
 
     private func sourceRow(forRoom: Bool) -> some View {
@@ -312,7 +312,7 @@ private struct RecordingAppList: View {
                             id: \.processIdentifier) { app in row(app) }
                 }
             }
-            Text("Для звонка в браузере Shini запишет все его вкладки.").foregroundStyle(Paper.muted)
+            Text("Для звонка в браузере \(AppProfile.displayName) запишет все его вкладки.").foregroundStyle(Paper.muted)
         }.padding(18).frame(width: 360, height: 340).onAppear { refresh() }
     }
 

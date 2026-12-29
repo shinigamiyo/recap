@@ -63,7 +63,7 @@ function demoPanel(){
   const s=nativeSheet("Деморежим","Все встречи вымышлены. Изменения действуют до перезагрузки. Микрофон, календарь и модели на Mac не используются.");
   for(const [name,info] of [
     ["Новая запись","Выберите созвон или разговор в комнате. Попробуйте поставить метку и завершить пример."],
-    ["Запуск личного кабинета","Нажмите на время задачи или спросите Shini, когда подключат оплату. Ответы составлены по репликам примера."],
+    ["Запуск личного кабинета","Нажмите на время задачи или спросите Recap, когда подключат оплату. Ответы составлены по репликам примера."],
     ["Идея для первого письма","В этой встрече есть короткое аудио с синтезированной речью. Его можно прослушать."],
     ["Проверка итогов","Личные заметки не входят в текст для команды. Ничего не отправляется автоматически."]]){
     const row=node("div","sampleDetails");row.append(node("b","",name),node("p","",info));s.content.append(row);
@@ -210,6 +210,6 @@ function removePanel(m,onlyAudio){
 function exportPanel(m,kind){
   const data=(m?[m]:library).map(({title,project,date,overview,lines,items,questions})=>({title,project,date,overview,lines,items,questions}));
   const text=kind==="json"?JSON.stringify(data,null,2):data.map(r=>"# "+r.title+"\n\n"+teamText(r)+"\n\n## Расшифровка\n\n"+textOf(r)).join("\n\n");
-  if(kind==="web"){notice("Веб-экспорт доступен в полной версии Shini Light.");return}
+  if(kind==="web"){notice("Веб-экспорт доступен в полной версии Recap.");return}
   showText(kind==="json"?"Архив JSON":"Текст в Markdown",text);
 }

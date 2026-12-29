@@ -80,7 +80,7 @@ struct ChromeLinkSettings: View {
     @State private var denied = false
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text("Если в заголовке нет названия сервиса, Shini может проверить ссылку активной вкладки Chrome. Ссылки не сохраняются.")
+            Text("Если в заголовке нет названия сервиса, \(AppProfile.displayName) может проверить ссылку активной вкладки Chrome. Ссылки не сохраняются.")
                 .fixedSize(horizontal: false, vertical: true)
             HStack {
                 if enabled == true {
@@ -99,7 +99,7 @@ struct ChromeLinkSettings: View {
                         if ok {
                             let service = await Task.detached { ChromeMeeting.activeService(pid: pid) }.value
                             detail = (service.map { "В активной вкладке найден сервис «" + $0 + "»." } ?? "Доступ есть. В активной обычной вкладке звонок не распознан.") + " Нажмите «Сохранить»."
-                        } else { detail = "Разрешите Shini управлять Chrome в разделе «Автоматизация»." }
+                        } else { detail = "Разрешите \(AppProfile.displayName) управлять Chrome в разделе «Автоматизация»." }
                         checking = false
                     }
                 }

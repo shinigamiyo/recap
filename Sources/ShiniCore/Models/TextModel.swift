@@ -85,7 +85,7 @@ actor DeviceSummary {
     func respond(prompt: String, source: String, using engine: Engine, minutes: Bool = false, preview: ChatPreview? = nil) async throws -> String {
         guard let choice = engine.textModel else {
             #if SHINI_LITE
-            throw Problem("Выберите локальную модель в настройках Shini.")
+            throw Problem("Выберите локальную модель в настройках \(AppProfile.displayName).")
             #else
             return try await legacy.respond(prompt: prompt, source: source)
             #endif
@@ -150,7 +150,7 @@ actor DeviceSummary {
             case 4: throw Problem("Слишком много текста для локальной модели. Попробуйте сократить запрос.")
             case 5: throw Problem("Не удалось выделить ресурсы для обработки. Закройте тяжёлые приложения и повторите.")
             case 7: throw Problem("Ответ превысил лимит длины. Уточните вопрос или сократите задание.")
-            default: throw Problem("Не удалось получить ответ локальной модели. Проверьте её в настройках Shini.")
+            default: throw Problem("Не удалось получить ответ локальной модели. Проверьте её в настройках \(AppProfile.displayName).")
             }
         } onCancel: {
             if child.isRunning { child.terminate() }

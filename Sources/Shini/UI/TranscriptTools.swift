@@ -147,7 +147,7 @@ struct GlossaryPreview: View {
         let changes = Dictionary(uniqueKeysWithValues: edits.filter { !locked.contains($0.line.id) }.map { ($0.line.id, $0.value) })
         VStack(alignment: .leading, spacing: 14) {
             Text("Словарь · проверка замен").font(.title2.bold())
-            if edits.isEmpty { Text("Нет замен. Добавьте слова в настройках Shini.") }
+            if edits.isEmpty { Text("Нет замен. Добавьте слова в настройках \(AppProfile.displayName).") }
             List(edits, id: \.line.id) { item in
                 VStack(alignment: .leading, spacing: 5) {
                     Text(stamp(item.line.at) + " · " + item.line.text).foregroundStyle(.secondary)

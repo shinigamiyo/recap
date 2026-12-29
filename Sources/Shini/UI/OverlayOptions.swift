@@ -48,10 +48,10 @@ struct OverlayOptions: View {
                 Section("Расположение") {
                     Picker("Показывать", selection: $options.layout.foregroundOnly) {
                         Text("Поверх других приложений").tag(false)
-                        Text("Только в Shini").tag(true)
+                        Text("Только в \(AppProfile.displayName)").tag(true)
                     }
                     Picker("Дисплей", selection: $options.layout.screen) {
-                        Text("Вместе с окном Shini").tag("auto")
+                        Text("Вместе с окном \(AppProfile.displayName)").tag("auto")
                         ForEach(Array(Set(NSScreen.screens.map(\.localizedName) + [options.layout.screen])).filter { $0 != "auto" }.sorted(), id:\.self) { name in Text(name).tag(name) }
                     }
                     Picker("Край экрана", selection: $options.layout.left) {

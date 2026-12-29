@@ -142,7 +142,7 @@ extension Workspace {
                 if operation == .minutes {
                     let stage = analysis.map { $0.done > 0 ? " Готово шагов: \($0.done) из \($0.total)." : "" } ?? ""
                     notice = (Task.isCancelled ? "Анализ остановлен." : error.localizedDescription) + stage
-                        + " Текст сохранён. До закрытия Shini повтор с теми же настройками использует готовые части."
+                        + " Текст сохранён. До закрытия \(AppProfile.displayName) повтор с теми же настройками использует готовые части."
                         + (options.summary.route == .openAI ? " Незавершённый запрос может быть оплачен повторно." : "")
                 } else {
                     notice = Task.isCancelled ? "Обработка остановлена. Готовые части сохранены." : error.localizedDescription
@@ -175,7 +175,7 @@ extension Workspace {
             bytes = Data(template.replacingOccurrences(of: "__SHINI_ARCHIVE__", with: base64).utf8)
             suffix = "private.html"
         }
-        return try savePanel(bytes, name: "Shini-" + (pages.count == 1 ? m.title : "Архив") + "." + suffix)
+        return try savePanel(bytes, name: "\(AppProfile.displayName)-" + (pages.count == 1 ? m.title : "Архив") + "." + suffix)
     }
 
     func savePanel(_ data: Data, name: String) throws -> Bool {
@@ -200,7 +200,7 @@ extension Workspace {
                 throw Problem("Приём не подтверждён. Перед повтором проверьте адресата. " + error.localizedDescription)
             }
         } else {
-            guard try savePanel(data, name: "Shini-\(packet.id.uuidString).packet.json") else { return false }
+            guard try savePanel(data, name: "\(AppProfile.displayName)-\(packet.id.uuidString).packet.json") else { return false }
             receipt = packet.receipt(channel: "Сохранён файл")
         }
         do { try change(m.id) { $0.receipts.append(receipt) } }

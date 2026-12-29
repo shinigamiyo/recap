@@ -133,20 +133,20 @@ package enum SpeechModel: String, CaseIterable, Codable, Identifiable {
         try store.trash()
     }
     package func install(progress: @escaping (Int64, String) async -> Void) async throws {
-        guard !bundled else { throw Problem("TinyASR входит в состав Studio. Проверьте копию приложения.") }
+        guard !bundled else { throw Problem("TinyASR входит в состав \(AppProfile.displayName). Проверьте копию приложения.") }
         try await store.install(progress: progress)
     }
 
     func verifiedFiles() throws -> [String] {
         guard let location else {
-            if bundled { throw Problem("В этой копии Studio нет полного комплекта TinyASR.") }
+            if bundled { throw Problem("В этой копии \(AppProfile.displayName) нет полного комплекта TinyASR.") }
             throw Problem("Файлы модели не найдены. Проверьте раздел «Транскрипция» в настройках.")
         }
         return try location.assets.map { asset in
             let url = location.folder.appendingPathComponent(asset.path)
             guard try asset.matches(url) else {
-                if bundled { throw Problem("Файлы TinyASR повреждены. Откройте целую копию Studio.") }
-                throw Problem("Файлы модели изменились. Установите копию в Shini.")
+                if bundled { throw Problem("Файлы TinyASR повреждены. Откройте целую копию \(AppProfile.displayName).") }
+                throw Problem("Файлы модели изменились. Установите копию в \(AppProfile.displayName).")
             }
             return url.path
         }

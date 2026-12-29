@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121415'/%3E%3Cpath fill='white' d='M6 13h3V9h5V5h4v4h5v4h3v11H6z'/%3E%3Cpath stroke='black' stroke-width='3' d='M13 15v5m6-5v5'/%3E%3C/svg%3E">
-<title>Shini · Встречи</title>
+<title>Recap · Встречи</title>
 <style>
 /* Paper, ink and a cut-out strip of blue highlighter. */
 :root {
@@ -429,7 +429,7 @@ dialog article p {margin:5px 0 10px}
    <path fill="#a6dbfb" d="M17 5h6v5h-6zM6 17h5v10H6zm23 0h5v10h-5z"/>
    <path stroke="#101415" stroke-width="3.5" d="M16 18v6m8-6v6"/>
   </svg>
-  Shini<span id="label" class="archive-label">Архив</span>
+  Recap<span id="label" class="archive-label">Архив</span>
   <button id="close" aria-label="Закрыть библиотеку" data-icon="close"></button>
  </div>
  <label class="search"><span data-icon="search"></span><input id="query" type="search" placeholder="Поиск по встречам" aria-label="Поиск по встречам"><kbd>/</kbd></label>
@@ -446,7 +446,7 @@ dialog article p {margin:5px 0 10px}
 <main id="reader">
  <header>
   <button id="menu" aria-label="Открыть библиотеку" aria-controls="sidebar" data-icon="menu"></button>
-  <b class="mobile-brand">Shini</b><div id="crumb" class="small"></div><span class="spacer"></span>
+  <b class="mobile-brand">Recap</b><div id="crumb" class="small"></div><span class="spacer"></span>
   <button id="calendar" title="Календарь записей" aria-label="Календарь записей" aria-haspopup="dialog" data-icon="date"></button>
   <button id="tone" aria-label="Сменить тему"></button>
   <button id="save" aria-label="Сохранить текст встречи" title="Сохранить текст встречи"><i data-icon="save"></i><span>Сохранить текст</span></button>
@@ -565,7 +565,7 @@ let archive,page,tab=0,versionMap=new Map();
 const replacedIDs=new Set(),pendingTopics=new Set();
 const topicKey=(m,d)=>JSON.stringify([m.project,d.topic].map(s=>normalize(s).replace(/\s+/g," ")));
 function validate(a){
- if(a?.schema!=="shini.notebook.v1"||!Array.isArray(a.meetings)||!a.meetings.length)throw Error("Нужен непустой архив Shini версии 1.");
+ if(a?.schema!=="shini.notebook.v1"||!Array.isArray(a.meetings)||!a.meetings.length)throw Error("Нужен непустой архив Recap версии 1.");
  const ids=new Set(),versions=new Set();
  const strings=(o,names)=>names.every(k=>typeof o?.[k]==="string");
  for(const m of a.meetings){
@@ -1123,7 +1123,7 @@ $("save").onclick=()=>{
  ...page.decisions.map(d=>[state(page,d),d.topic,d.action,d.owner,d.due].filter(Boolean).join(" · ")),
  ...page.flags.map(f=>time(f.at)+"  "+f.label),...page.lines.map(l=>time(l.at)+"  "+l.side+"  "+l.text)].join("\n\n");
  const link=el("a");link.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
- link.download="Shini-"+page.date.slice(0,10)+".txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ link.download="Recap-"+page.date.slice(0,10)+".txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 };
 $("query").oninput=$("project").onchange=()=>{if(archive)list()};
 $("open").onclick=()=>$("file").click();
@@ -1147,7 +1147,7 @@ document.addEventListener("keydown",e=>{
 });
 const encoded=$("payload").textContent.trim();
 try{
- if(encoded.startsWith("__")){ $("sheet").hidden=true; $("save").disabled=true; alertUser("Откройте архив Shini в формате JSON."); }
+ if(encoded.startsWith("__")){ $("sheet").hidden=true; $("save").disabled=true; alertUser("Откройте архив Recap в формате JSON."); }
  else load(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)))))
 }catch(err){$("sheet").hidden=true;$("save").disabled=true;alertUser("Не удалось открыть снимок. Выберите архив JSON.")}
 </script>

@@ -5,6 +5,11 @@ DerivedData/
 out/
 *.app/
 Shini*.zip
+Recap*.zip
+Recap-*.md
+Landing/node_modules/
+Landing/.server/
+Landing/dist/
 .env*
 *.m4a
 *.wav

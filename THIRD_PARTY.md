@@ -1,7 +1,7 @@
 # Third-party software
 
 These components retain their own licenses. In the application, look in
-`Shini.app/Contents/Resources`. Shini's own license is in `Shini-LICENSE`.
+`Recap.app/Contents/Resources`. Recap's own license is in `Shini-LICENSE`.
 
 | Component | Origin and license | Included files |
 | --- | --- | --- |
@@ -13,11 +13,11 @@ These components retain their own licenses. In the application, look in
 | FluidAudio, fastcluster, VBx | [0.18.7](https://github.com/FluidInference/FluidAudio/tree/a4a2679591e9c9c2fa73c417f60c5cdc1930bdfb), Apache-2.0 and BSD-2-Clause. Offline diarizer subset, see Attribution.md | `Voices/` |
 | llama.cpp and ggml | [1579b02](https://github.com/ggml-org/llama.cpp/tree/1579b02545274244eb159d204218d8dfab37baf0), MIT | `llama.cpp-LICENSE`, `llama-notices/` |
 
-Studio includes [TinyASR, TinyLID, Silero VAD and the en-ru-uk language pack](Packaging/TinyASR/Attribution.md). Their notices and licenses are in `Resources/TinyASR`. The helper links the Rust standard library.
+Recap includes [TinyASR, TinyLID, Silero VAD and the en-ru-uk language pack](Packaging/TinyASR/Attribution.md). Their notices and licenses are in `Resources/TinyASR`. The helper links the Rust standard library.
 
-The landing page self-hosts Onest under SIL OFL 1.1.
-See `Landing/public/fonts/*-OFL.txt` and `Landing/public/lucide-LICENSE.txt` for font and icon licenses. Apple and GitHub marks identify the
-respective platform and service. They are not Shini trademarks.
+The landing page self-hosts Onest and Nunito under SIL OFL 1.1.
+See `Landing/public/fonts/*-OFL.txt` and `Landing/public/lucide-license.txt` for font and icon licenses. Apple and GitHub marks identify the
+respective platform and service. See Landing/public/credits.txt for photo credits and the React, React DOM and scheduler notices.
 
 The source repository contains the adapted C header and its license in
 `Packaging/Speech`, speech notices in `Packaging/Speech/Notices`,
@@ -26,7 +26,7 @@ Lucide and UI notices in `Sources/Shini`, and the diarization credits in
 at the revisions and checksums specified in Packaging.
 
 Additional model files and optional language tools are separate downloads. Check their
-model cards and licenses for your use. Shini does not grant rights to any
+model cards and licenses for your use. Recap does not grant rights to any
 third-party models. Optional WhisperX, MLX and Python environments are not
 bundled. No platform or dependency author endorses this distribution.
 
@@ -45,4 +45,4 @@ every optional backend listed by Microsoft runs on the Mac.
 
 ## Inter variable font
 
-The workspace uses the Latin and Cyrillic subsets of [Inter](https://rsms.me/inter/), distributed under the SIL Open Font License 1.1. The [font license](ChatUI/studio/fonts/LICENSE) accompanies the sources and is included in Shini Light as `Contents/Resources/Inter-LICENSE`.
+The workspace uses the Latin and Cyrillic subsets of [Inter](https://rsms.me/inter/), distributed under the SIL Open Font License 1.1. The [font license](ChatUI/studio/fonts/LICENSE) accompanies the sources and is included in Recap as `Contents/Resources/Inter-LICENSE`.

@@ -28,7 +28,7 @@ struct MicControl: View {
     @ObservedObject var model: Workspace
     var body: some View {
         let room = model.capture?.microphoneOnly == true
-        let label = room ? "Только микрофон" : model.micMuted ? "Включить микрофон Shini" : "Отключить микрофон Shini"
+        let label = room ? "Только микрофон" : model.micMuted ? "Включить микрофон \(AppProfile.displayName)" : "Отключить микрофон \(AppProfile.displayName)"
         Button(label, systemImage: model.micMuted ? "mic.slash.fill" : "mic.fill") {
             model.toggleMic()
         }.labelStyle(.iconOnly).buttonStyle(SoftKey(active: !model.micMuted))

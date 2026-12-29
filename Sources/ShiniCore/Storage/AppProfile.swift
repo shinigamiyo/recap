@@ -10,9 +10,9 @@ package enum AppProfile {
     #endif
 
     #if SHINI_STUDIO
-    // A native evaluation build with its own defaults, library, models and keychain service.
+    // Recap continues Studio 0.8.0. Keep its library and security identifiers stable.
     package static let isStudio = true
-    package static let displayName = "Shini Light Studio"
+    package static let displayName = "Recap"
     package static let service = "com.shinigamiyo.shini.light.studio"
     #else
     package static let isStudio = false
@@ -21,7 +21,7 @@ package enum AppProfile {
     #endif
 
     package static let support = URL.applicationSupportDirectory
-        .appendingPathComponent(displayName, isDirectory: true)
+        .appendingPathComponent(isStudio ? "Shini Light Studio" : displayName, isDirectory: true)
     package static let trialPrefix = service + ".soundcheck-"
     package static let voicePrefix = service + ".voice-"
 }

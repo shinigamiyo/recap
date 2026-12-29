@@ -4,7 +4,7 @@ import { Glyph, desk, state, post } from "../bridge";
 import { IconButton } from "../controls";
 import { ProjectMenu, contextProject, editProject, projectsLocked, projectCount, meetings } from "./ProjectActions";
 import { service, logo, waveform } from "./illustrations";
-import mark from "../../Packaging/Light.svg?raw";
+import mark from "../../Packaging/RecapWordmark.svg?raw";
 import shini from "./shini.png";
 
 export const pending = () => desk().team.reviews.filter(r=>r.status!=="sent");
@@ -24,7 +24,7 @@ export function Rail(p) {
   const latest = () => (desk().recent || desk().items).slice(0,4);
   const mine = () => desk().team.tasks.filter(t=>t.mine && !t.done && !t.draft).slice(0,3);
   return <aside class="navRail">
-    <div class="brand"><span class="mark" aria-hidden="true" innerHTML={mark}/><b>Shini Light</b>
+    <div class="brand"><span class="recapLogo" innerHTML={mark}/>
       <IconButton icon="panel-left" label="Свернуть меню" onClick={p.toggle}/>
     </div>
     <Button class="findAll" onClick={p.search}><Glyph name="search"/>Поиск встреч<kbd>⌘ K</kbd></Button>
@@ -160,7 +160,7 @@ export function Day(p) {
           <Button class="inkBtn" disabled={desk().busy} onClick={connect}><Glyph name="calendar-days"/>Открыть календарь</Button>
         </div>
         </>}>
-          <span class="eyebrow"><Glyph name="audio-lines"/>Shini Light Studio</span>
+          <span class="eyebrow"><Glyph name="audio-lines"/>Recap</span>
           <h2>Запись под рукой</h2>
           <div class="details">Попробуйте паузу и метки без доступа к микрофону.</div>
           <div class="actionLine">

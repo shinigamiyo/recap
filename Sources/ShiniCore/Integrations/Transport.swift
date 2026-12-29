@@ -149,7 +149,7 @@ package struct Engine: Codable {
             return (url, nil)
         case .openAI:
             guard let token = try Keychain.get(Keychain.openAI), !token.isEmpty else {
-                throw Problem("Добавьте ключ OpenAI в настройках Shini.")
+                throw Problem("Добавьте ключ OpenAI в настройках \(AppProfile.displayName).")
             }
             guard let url = URL(string: "https://api.openai.com/v1/" + path) else {
                 throw Problem("Некорректный адрес OpenAI.")

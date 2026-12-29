@@ -1,0 +1,109 @@
+/* A short question, set on a small interactive circuit. */
+.links{--ink:#090b11;--blue:#1c70ff}
+[data-theme=dark] .links{--ink:#fafafa;--blue:#73c4ff}
+.link-hero{padding:clamp(102px,14svh,150px) 0 clamp(86px,11svh,135px);min-height:min(100svh,1110px)}
+.rail{
+  position:absolute;top:clamp(20px,4.2svh,48px);left:0;right:0;margin-inline:auto;width:min(91%,1650px);
+  display:flex;align-items:center;justify-content:space-between;font-size:14px;letter-spacing:-.03em;animation:appear .72s var(--ease);
+}
+.rail .logo i{width:38px;height:38px}
+.rail nav,.rail-end{display:flex;align-items:center;gap:clamp(28px,5vw,86px)}
+.rail nav a{padding:12px 0}
+.rail nav a:hover,.rail-end a:hover{color:var(--blue)}
+.rail-end{gap:20px}
+.rail-end a{font-size:17px}
+.rail-end .fm-toggle-thumb{box-shadow:none;background:var(--well)}
+.rail-end .fm-toggle{width:37px;height:37px}
+.link-center{display:flex;align-items:center;flex-direction:column;text-align:center}
+.puzzle{
+  font-family:Nunito,Onest,system-ui,sans-serif;font-weight:830;letter-spacing:-.052em;
+  font-size:min(10.2vw,12.3svh,135px);width:7.78em;display:grid;grid-template-columns:minmax(0,1fr);gap:.12em;
+}
+.puzzle-line{display:flex;align-items:center;position:relative;white-space:nowrap;line-height:1;animation:appear .65s var(--ease) backwards}
+.puzzle-line:nth-child(2){animation-delay:.08s;justify-content:space-between}
+.puzzle-line:nth-child(3){animation-delay:.16s;justify-content:space-between}
+.puzzle-line:nth-child(3)>span{font-size:.893em;letter-spacing:-.046em}
+.puzzle-line>span:not(.ranger){flex-shrink:0}
+.green-key,.sun-key,.ranger,.wire-key,.twin{flex-shrink:0;display:grid;place-items:center;position:relative;height:1em;font-size:inherit;border-radius:1em}
+.green-key,.sun-key{width:1em;background:#66d7b6;color:#111;z-index:2;animation:pop .52s var(--spring) backwards}
+.green-key{margin-left:.27em;animation-delay:.24s}
+.green-key svg{width:.82em;height:.82em;transition:transform .28s var(--spring)}
+.green-key:hover svg{transform:translateX(.07em)}
+.ranger{
+  flex:1;background:var(--well);height:.94em;isolation:isolate;overflow:hidden;
+  box-shadow:inset 0 1px 3px var(--shade);
+}
+.ranger-fill{position:absolute;inset:0 auto 0 0;width:calc(.47em + (100% - .94em) * var(--value));background:linear-gradient(105deg,#0959fd,#60c9ff);transition:width .38s var(--ease)}
+.ranger-dial{
+  position:absolute;top:0;left:calc((100% - .94em) * var(--value));width:.94em;height:.94em;padding:.07em;
+  border:.025em solid #fff;background:linear-gradient(145deg,#fff,#edf3fb);border-radius:50%;
+  box-shadow:0 .02em .08em #28448c1f,inset 0 -.012em .06em #bad0ed45;transition:left .38s var(--ease);
+}
+.ranger-dial i{display:block;width:100%;height:100%;border-radius:50%;border:1.6px solid #77afe5;border-top-color:transparent;border-left-color:transparent;transform:rotate(calc(26deg + var(--value) * 55deg));transition:transform .54s var(--spring)}
+.ranger-dial i:after{content:'';position:absolute;top:0;left:0;transform:translate(.04em,.065em);width:.094em;height:.094em;background:#569dff;border-radius:50%}
+.ranger input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:grab;font-size:inherit}
+.ranger input:active{cursor:grabbing}
+.ranger:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.sun-key{background:linear-gradient(124deg,#ffd876,#ffc440);animation-delay:.31s}
+.sun-key:after{content:'';position:absolute;right:-.05em;top:.28em;height:.44em;width:.22em;background:#fff9;border-radius:1em;filter:blur(.08em);transition:transform .3s var(--spring)}
+.sun-key:hover:after,.sun-key[aria-pressed=true]:after{transform:translateX(-.32em)}
+.thread{pointer-events:none;position:absolute;overflow:visible}
+.thread path{stroke:var(--ink);stroke-width:clamp(1.3px,.138vw,2.4px);vector-effect:non-scaling-stroke}
+.thread .spark-trail{stroke:#3d9bff;stroke-width:3px;stroke-linecap:round;stroke-dasharray:6 94;animation:travel 2.45s ease-in-out 2 backwards}
+.thread circle{fill:#4d9dff;stroke:var(--paper);stroke-width:2}
+.thread .tip{stroke:none;fill:var(--blue)}
+.thread.elbow{width:.82em;height:1.25em;left:.45em;top:.427em}
+.wire-key{height:.82em;width:1.70em}
+.socket{border:clamp(1px,.17vw,2.5px) solid currentColor;width:100%;height:.405em;border-radius:2em;display:grid;place-items:center}
+.socket>i{background:var(--ink);width:.62em;height:.065em;position:relative;border-radius:.2em}
+.socket>i:after{content:'';position:absolute;left:calc(var(--n) * .231em);top:50%;transform:translateY(-50%);width:.108em;height:.108em;border:.024em solid var(--paper);border-radius:50%;background:#59cfaa;transition:left .34s var(--spring)}
+.side-thread{top:-.66em;left:99%;height:1.115em;width:max(3.2em,calc(50vw - 3.75em))}
+.side-thread circle{vector-effect:non-scaling-stroke}
+.side-thread .spark-trail{animation-delay:.7s}
+.twin{margin-left:1.26em;width:1.65em;isolation:isolate}
+.twin i{width:1.01em;height:1.01em;position:absolute;left:0;top:0;border-radius:1em;background:linear-gradient(164deg,#a16aff,#658cff 43%,#ffa8cb 93%);transition:transform .42s var(--spring)}
+.twin i:before{content:'';position:absolute;inset:65% 5% -12% 0;background:#f38bb264;filter:blur(.17em);border-radius:50%;z-index:-1}
+.twin i+i{left:auto;right:0;background:linear-gradient(120deg,#99ddffd9,#66b7ff);backdrop-filter:blur(.08em)}
+.twin i+i:before{display:none}
+.twin b{display:flex;align-items:center;justify-content:flex-end;position:relative;width:1.02em;height:.34em;padding-right:.09em;border-radius:1em;background:linear-gradient(100deg,#ffffff4a,#fff);box-shadow:inset 0 .006em .015em white;color:#0d2052}
+.twin b svg{width:.19em;height:.19em;transition:transform .4s var(--spring)}
+.twin:hover i:first-child{transform:translateX(-.09em) rotate(-36deg)}
+.twin:hover i+i{transform:translateX(.12em)}
+.twin:hover svg{transform:translateX(-.61em)}
+.puzzle-output{margin:clamp(45px,7.5svh,82px) 0 clamp(20px,3.8svh,38px);font-size:clamp(17px,1.55vw,24px);font-weight:450;line-height:1.26;letter-spacing:-.041em;min-height:2.6em}
+.puzzle-output a,.puzzle-output p{animation:appear .52s var(--ease) both}
+.puzzle-output a{display:block;color:var(--blue)}
+.puzzle-output a span{display:flex;align-items:center;justify-content:center;gap:.53em;font-size:.81em;line-height:1;color:var(--sub);margin-bottom:.29em;letter-spacing:-.02em}
+.puzzle-output a>svg{display:inline;vertical-align:middle}
+.puzzle-output .portrait{width:1.3em;height:1.3em;border-radius:50%}
+.hero-buttons{animation:appear .7s .25s var(--ease) backwards}
+@keyframes travel{0%{stroke-dashoffset:6;opacity:0}10%,90%{opacity:1}100%{stroke-dashoffset:-94;opacity:0}}
+.thread .spark-trail{animation-fill-mode:both}
+/* Keep the words legible from first paint, even before the pen arrives. */
+@keyframes settle{from{transform:translateY(.075em)}to{transform:none}}
+.links .rail,.links .puzzle-line,.links .hero-buttons,.links .puzzle-output p{animation-name:settle}
+.links .green-key,.links .sun-key{animation-name:press-in}
+@keyframes press-in{from{scale:.86}to{scale:1}}
+@media(max-width:850px){
+  .rail{width:90%}
+  .rail nav{display:none}
+  .puzzle{font-size:11.15vw}
+  .twin{width:1.64em}
+  .green-key{margin-left:.21em}
+  .ranger-dial i{border-width:1px}
+  .link-hero{padding:108px 0 98px;min-height:min(94svh,900px)}
+  .wire-key{width:1.5em}
+}
+@media(max-width:550px){
+  .rail .logo{font-size:22px}
+  .rail .logo i{width:32px;height:32px}
+  .rail-end{gap:12px}
+  .rail-end .outline{font-size:13px;padding:8px 14px}
+  .rail-end .fm-toggle{width:34px;height:34px}
+  .rail-end a{display:none}
+  .puzzle-output{font-size:clamp(15px,4.4vw,20px)}
+  .hero-buttons .solid{min-height:46px}
+  .puzzle{gap:.17em;font-size:11.4vw}
+  .thread.elbow{height:1.3em}
+  .thread .spark-trail{stroke-width:2px}
+}

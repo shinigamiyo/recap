@@ -62,7 +62,7 @@ struct OptionsSheet: View {
                     item(.agents, "paperplane")
                     Spacer()
                     #if SHINI_LITE
-                    Text("Shini " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")).font(.caption).foregroundStyle(Paper.muted).padding(.leading, 9)
+                    Text("\(AppProfile.displayName) " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")).font(.caption).foregroundStyle(Paper.muted).padding(.leading, 9)
                     #endif
                 }.padding(.horizontal, 12).padding(.vertical, 23).frame(width: 202).background(Paper.rail)
                     .disabled(model.busy)

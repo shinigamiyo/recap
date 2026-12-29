@@ -6,13 +6,14 @@ identifier="com.shinigamiyo.shini.light"
 output="out/build.noindex/light"
 profile="-D SHINI_LIGHT"
 if [[ "${SHINI_STUDIO:-0}" == 1 ]]; then
-    name="Shini Light Studio"
+    name="Recap"
     identifier="com.shinigamiyo.shini.light.studio"
     output="out/build.noindex/studio"
     profile="$profile -D SHINI_STUDIO"
 fi
 app="$output/$name.app"
 icon=Packaging/Light.icns
+if [[ "${SHINI_STUDIO:-0}" == 1 ]]; then icon=Packaging/Recap.icns; fi
 font_license=ChatUI/studio/fonts/LICENSE
 
 test -s "$icon" || { echo "Missing $icon" >&2; exit 1; }
@@ -39,7 +40,7 @@ plutil -insert CFBundleDisplayName -string "$name" "$plist"
 plutil -replace CFBundleExecutable -string "$name" "$plist"
 if [[ "${SHINI_STUDIO:-0}" == 1 ]]; then
     plutil -replace CFBundleShortVersionString -string "$(cat Packaging/Studio.version)" "$plist"
-    plutil -replace CFBundleVersion -string 27 "$plist"
+    plutil -replace CFBundleVersion -string 28 "$plist"
 fi
 
 # Cache only the pinned runtimes. Light never stages a Shini.app with

@@ -1,4 +1,4 @@
-/* Shini Light. Token scope also reaches the popovers mounted in body. */
+/* Recap. Token scope also reaches the popovers mounted in body. */
 body:not(.dark):has(.studio) {
   --ink:#151b27; --dim:#374152; --quiet:#687385; --page:#fff; --rail:#f6f8fb;
   --line:#e5e9f0; --rim:#dce1ea; --wash:#e4eeff; --accent:#215ed9; --soft:#eef2f8;
@@ -29,8 +29,9 @@ body.dark:has(.studio) {
 .studio .navRail {background:var(--rail);border-right:1px solid var(--line);gap:0;padding:27px 14px 14px;overflow:hidden}
 .studio.drawer .navRail {width:260px}
 .studio .brand {font-size:19px;letter-spacing:-.7px;padding:0 6px 26px 8px;gap:10px}
-.studio .brand b {font-weight:680;white-space:nowrap}
-.studio .mark svg {transform:none;width:33px;height:33px;border-radius:9px}
+.studio .recapLogo {flex:1;min-width:0}
+.studio .recapLogo svg {display:block;width:103px;max-width:100%;height:auto}
+body.dark .studio .recapLogo svg {color:#f5f7ff}
 .studio .brand .icon {padding:6px}
 .studio .brand .icon :is(i,svg),.studio .railFoot .icon :is(i,svg) {width:18px;height:18px}
 .studio .findAll {padding:0 10px 0 12px;border-color:var(--rim);background:var(--surface);box-shadow:var(--shadow);border-radius:10px;margin:0 2px 18px;font-size:13px;font-weight:450;min-height:37px}

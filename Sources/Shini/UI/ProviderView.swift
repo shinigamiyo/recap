@@ -39,7 +39,7 @@ struct ProviderView: View {
                         provider(.device, "На этом Mac", "Без API", "cpu")
                     } else {
                         #if !SHINI_LITE
-                        provider(.device, "Встроенная", "Внутри Shini", "internaldrive")
+                        provider(.device, "Встроенная", "Внутри \(AppProfile.displayName)", "internaldrive")
                         #endif
                     }
                     provider(.openAI, "OpenAI", "Облачный API", "cloud")
