@@ -1,4 +1,4 @@
-export const url = 'https://github.com/shinigamiyo/shini-mac';
+export const url = 'https://github.com/shinigamiyo/recap';
 export const version = '0.8.1';
 export const source = url+'/tree/v'+version;
 export const dmg = url+'/releases/download/v'+version+'/Recap-'+version+'-arm64.dmg';

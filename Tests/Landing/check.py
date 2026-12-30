@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 repo = Path(__file__).resolve().parents[2]
 root = repo / "Landing" / "dist"
 production = "https://shini-mac.vercel.app/"
-repository = "https://github.com/shinigamiyo/shini-mac"
+repository = "https://github.com/shinigamiyo/recap"
 version = (repo / "Packaging/Studio.version").read_text().strip()
 if not (root / "index.html").is_file():
     raise SystemExit("Build the site first: cd Landing && npm ci --ignore-scripts && npm run build")
@@ -67,6 +67,8 @@ def check():
     assert f'<link rel="canonical" href="{production}">' in html
     assert f'<meta property="og:url" content="{production}">' in html
     assert f'<meta property="og:image" content="{production}cover.png">' in html
+    assert "<title>Recap</title>" in html
+    assert '<meta property="og:site_name" content="Recap">' in html
     page = Page()
     page.feed(html)
     assert not page.targets - page.ids, page.targets - page.ids

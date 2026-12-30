@@ -5,7 +5,7 @@
 <a id="verify"></a>
 ## Проверить файл
 
-Загрузите [Shini-0.7.2-arm64.dmg](https://github.com/shinigamiyo/shini-mac/releases/download/v0.7.2/Shini-0.7.2-arm64.dmg) и [файл SHA-256](https://github.com/shinigamiyo/shini-mac/releases/download/v0.7.2/Shini-0.7.2-arm64.dmg.sha256) в одну папку. Выполните в этой папке
+Загрузите [Shini-0.7.2-arm64.dmg](https://github.com/shinigamiyo/recap/releases/download/v0.7.2/Shini-0.7.2-arm64.dmg) и [файл SHA-256](https://github.com/shinigamiyo/recap/releases/download/v0.7.2/Shini-0.7.2-arm64.dmg.sha256) в одну папку. Выполните в этой папке
 
 ```sh
 shasum -a 256 -c Shini-0.7.2-arm64.dmg.sha256
@@ -18,7 +18,7 @@ hdiutil verify Shini-0.7.2-arm64.dmg
 0e81d2064604f99c6663ae0da3e07fb44e149a4a55e3966f6432de037aa1af63
 ```
 
-Сумма помогает выявить изменение файла. Она не подтверждает личность разработчика. В этой версии подпись локальная (ad hoc), без Developer ID и [нотариализации Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Системная оценка приложения командой `spctl --assess --type execute` дала результат `rejected`. Если [защита macOS](https://support.apple.com/en-us/102445) блокирует запуск, не отключайте её. Воспользуйтесь [сборкой из исходников](https://github.com/shinigamiyo/shini-mac/tree/v0.7.2#build) или [демонстрацией](https://shini-mac.vercel.app/#demo).
+Сумма помогает выявить изменение файла. Она не подтверждает личность разработчика. В этой версии подпись локальная (ad hoc), без Developer ID и [нотариализации Apple](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution). Системная оценка приложения командой `spctl --assess --type execute` дала результат `rejected`. Если [защита macOS](https://support.apple.com/en-us/102445) блокирует запуск, не отключайте её. Воспользуйтесь [сборкой из исходников](https://github.com/shinigamiyo/recap/tree/v0.7.2#build) или [демонстрацией](https://shini-mac.vercel.app/#demo).
 
 ## Как установить
 

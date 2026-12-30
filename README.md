@@ -4,9 +4,9 @@
 
 Записывайте созвоны на Mac, находите нужные реплики и собирайте решения и задачи со ссылками на разговор. Для работы на устройстве аккаунт не нужен.
 
-[![Recap. Запись встреч, расшифровка и задачи на вашем Mac](Landing/public/cover.png)](https://github.com/shinigamiyo/shini-mac/releases/tag/v0.8.1)
+[![Recap. Запись встреч, расшифровка и задачи на вашем Mac](Landing/public/cover.png)](https://github.com/shinigamiyo/recap/releases/tag/v0.8.1)
 
-**[Скачать Recap 0.8.1 для Mac](https://github.com/shinigamiyo/shini-mac/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg)** · [Проверить образ](docs/release.md#verify) · [Инструкция](Packaging/Studio.md)
+**[Скачать Recap 0.8.1 для Mac](https://github.com/shinigamiyo/recap/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg)** · [Проверить образ](docs/release.md#verify) · [Инструкция](Packaging/Studio.md)
 
 Mac с чипом Apple M1 или новее, macOS 15+. Сборка подписана локально без Apple Developer ID и нотариализации. При проверке Gatekeeper отклонил приложение. Если macOS блокирует запуск, оставьте защиту включённой. Можно [собрать Recap из исходников](#build) или открыть [демо](#demo).
 
@@ -52,13 +52,13 @@ Recap продолжает Shini Light Studio 0.8.0. Перед обновлен
 Нужны macOS 15+, Apple Silicon, Command Line Tools со Swift 6.1 или новее, Python 3, CMake 3.20+ и Rust с поддержкой редакции 2024. Первая сборка загружает зависимости. Готовый веб-интерфейс включён в исходники.
 
 ```sh
-git clone --branch v0.8.1 --single-branch https://github.com/shinigamiyo/shini-mac.git
-cd shini-mac
+git clone --branch v0.8.1 --single-branch https://github.com/shinigamiyo/recap.git
+cd recap
 make recap
 python3 Tests/Release/check.py "out/build.noindex/studio/Recap.app"
 ```
 
-Команда `make` собирает только приложение. Команды `make recap` и `make release` создают также образ диска. Приложение появится в `out/build.noindex/studio/Recap.app`. Сборка не меняет установленную версию. Готовый образ диска лежит в `out/release.noindex/`. Цель `make light` собирает отдельное приложение Shini Light. Команда `make release-legacy` оставлена для прежнего профиля. У [Shini 0.7.2](https://github.com/shinigamiyo/shini-mac/releases/tag/v0.7.2) своя библиотека.
+Команда `make` собирает только приложение. Команды `make recap` и `make release` создают также образ диска. Приложение появится в `out/build.noindex/studio/Recap.app`. Сборка не меняет установленную версию. Готовый образ диска лежит в `out/release.noindex/`. Цель `make light` собирает отдельное приложение Shini Light. Команда `make release-legacy` оставлена для прежнего профиля. У [Shini 0.7.2](https://github.com/shinigamiyo/recap/releases/tag/v0.7.2) своя библиотека.
 
 Для разработки [интерфейса](ChatUI/README.md) нужны Node 22.12+ и npm. После правок выполните `(cd ChatUI && npm ci --ignore-scripts && npm run build)`, затем повторите сборку Recap.
 

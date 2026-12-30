@@ -1,6 +1,6 @@
 # Recap 0.8.1
 
-Сборка 28 для Apple Silicon и macOS 15+. [Скачать образ](https://github.com/shinigamiyo/shini-mac/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg) · [SHA-256](https://github.com/shinigamiyo/shini-mac/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg.sha256) · [Прежняя Shini 0.7.2](release-0.7.2.md).
+Сборка 28 для Apple Silicon и macOS 15+. [Скачать образ](https://github.com/shinigamiyo/recap/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg) · [SHA-256](https://github.com/shinigamiyo/recap/releases/download/v0.8.1/Recap-0.8.1-arm64.dmg.sha256) · [Прежняя Shini 0.7.2](release-0.7.2.md).
 
 **Подпись локальная.** У образа нет нотариализации, у приложения нет подписи Apple Developer ID. Команда `spctl --assess --type execute` вернула `rejected`. Если [защита macOS](https://support.apple.com/en-us/102445) блокирует запуск, оставьте её включённой. Доступны [сборка из кода](../README.md#build) и [пример для браузера](../README.md#demo).
 
