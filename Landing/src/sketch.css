@@ -30,14 +30,7 @@
 }
 .studio-frame[data-ink=ready] .draft,.studio-frame[data-ink=ready] .seam{visibility:hidden}
 .studio-frame[data-ink=ready] .ink-ring{stroke-dashoffset:0!important}
-.studio-frame[data-ink]:not([data-ink=ready]) .sd-ink{visibility:hidden}
-.studio-frame[data-screen=summary][data-ink]:not([data-ink=ready]) .sd-scroll{overflow:hidden}
-.studio-frame[data-ink]:is([data-ink=waiting],[data-ink=outline],[data-ink=details],[data-ink=paper]) .sd-desk{pointer-events:none}
-.sd-phrase[data-current=true]{animation:sd-select .88s var(--ease)}
-@keyframes sd-select{from{background:var(--sd-hit);box-shadow:inset 7px 0 var(--sd-blue);transform:translateX(6px)}}
-.studio-frame[data-ink=ready] .sd-ink{animation:ink-settle .52s var(--ease)}
-@keyframes ink-settle{from{filter:drop-shadow(0 0 6px #398bff75)}to{filter:none}}
-.studio-frame:has(.source-pin:hover) .ink-ring{stroke:#fff}
+.studio-frame[data-ink]:is([data-ink=waiting],[data-ink=outline],[data-ink=details],[data-ink=paper]) .tour-workspace{pointer-events:none}
 .artist{
   --weight:1;
   width:0;height:0;transform-origin:0 0;opacity:0;

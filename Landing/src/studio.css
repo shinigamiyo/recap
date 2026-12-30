@@ -8,8 +8,7 @@
   *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}
 }
 
-.rail .logo img.wordmark,.sd-brand img.wordmark,.end-title .wordmark{display:block;width:var(--width,111px);height:auto;border-radius:0}
-.sd-brand img.wordmark{--width:83px}
+.rail .logo img.wordmark,.end-title .wordmark{display:block;width:var(--width,111px);height:auto;border-radius:0}
 .end-title .wordmark{--width:clamp(148px,18vw,220px)}
 .end-title .logo img,.end-title .logo i:after{border-radius:22.4%}
 [data-theme=dark] img.wordmark,[data-theme=dark] image.wordmark{filter:brightness(.99) invert(1) hue-rotate(180deg)}

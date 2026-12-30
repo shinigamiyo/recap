@@ -5,11 +5,6 @@ import { Pencil } from './Stylus';
 // button, so translate the final stroke from live layout into drawing units.
 const W=2048, H=1346;
 const mark='M1469 747 C1400 733 1351 771 1377 802 C1405 840 1495 818 1493 777 C1492 746 1418 738 1389 763';
-export function InkMark(){
-  return <svg className="sd-ink" viewBox="1360 732 145 99" preserveAspectRatio="none" fill="none" aria-hidden="true">
-    <path d={mark}/>
-  </svg>
-}
 const underline='M448 197 Q661 184 801 190 T1003 193';
 const divider='M1521 12 Q1515 373 1523 676 T1519 1336';
 const note='M487 467 C562 452 648 473 718 462 S876 472 964 463 S1117 467 1171 461 Q1224 459 1165 470 L504 506 Q474 511 515 510 C692 497 788 515 913 503 S1128 510 1262 500';
@@ -29,7 +24,7 @@ function Sidebar(){
       <circle cx="54" cy="152" r="10"/><path d="M61 159l7 7"/>
       <Label x={81} y={160} size={22}>Поиск встреч</Label>
     </Fade>
-    {['Календарь','Все встречи','Задачи'].map((word,i)=>
+    {['Сегодня','Все встречи','Задачи','Для команды'].map((word,i)=>
       <g key={word} transform={'translate(0 '+(232+i*61)+')'}>
         <Line at={900+i*85} ms={200} d={pill(41,-10,20,20,5)}/>
         <Fade at={1000+i*85}><Label x={81} y={9} size={23}>{word}</Label></Fade>
@@ -70,7 +65,7 @@ function Details(){
     <Fade at={1750}><Label x={447} y={602} size={28} weight={655}>Что решили</Label></Fade>
     <Line at={1810} ms={365} d="M451 643Q665 637 840 645T1168 642" kind="graphite"/>
     <Fade at={1900}><Label x={447} y={717} size={28} weight={655}>Задачи</Label></Fade>
-    {['Уточнить сроки у банка', 'Передать Анне список клиентов'].map((task,i)=>
+    {['Уточнить сроки у банка', 'Передать Денису список клиентов'].map((task,i)=>
       <g key={task} transform={'translate(0 '+(785+i*88)+')'}>
         <Line at={1975+i*130} ms={240} d={pill(448,-12,24,24,6)}/>
         <Fade at={2050+i*130}>
@@ -85,7 +80,7 @@ function Details(){
       <Label x={447} y={1023} size={24}>Когда сможем подключить оплату?</Label></Fade>
     <Line at={2160} ms={480} d="M448 1246h1022"/>
     <Line at={2250} ms={470} d={pill(1217,1268,253,55,18)} kind="blue"/>
-    <Fade at={2500}><Label x={1343} y={1303} size={21} center>✓ Подтвердить итоги</Label></Fade>
+    <Fade at={2500}><Label x={1343} y={1303} size={21} center>Текст для команды</Label></Fade>
   </g>;
 }
 
@@ -136,7 +131,7 @@ function Pocket(){
       <Label x="5%" y={724} size={24}>Оплату подключим после проверки банка.</Label>
     </Fade>
     <Fade at={1900}><Label x="5%" y={810} size={30} weight={670}>Задачи</Label></Fade>
-    {['Уточнить сроки у банка','Передать Анне список клиентов','Открыть доступ к документам'].map((task,i)=>
+    {['Уточнить сроки у банка','Передать Денису список клиентов','Открыть доступ к документам'].map((task,i)=>
       <g key={task} transform={'translate(0 '+(864+i*114)+')'}>
         <Line at={1975+i*130} ms={240} d={pill(36,-12,28,28,7)}/>
         <Fade at={2040+i*130}>
@@ -150,7 +145,7 @@ function Pocket(){
     <Fade at={2410}>
       <Label x="5%" y={1267} size={21}>Когда подключим оплату?</Label>
       <rect x="52%" width="43%" y="1227" height="65" rx="18" className="wash"/>
-      <Label x="73.5%" y={1267} size={21} weight={620} center>Подтвердить итоги</Label>
+      <Label x="73.5%" y={1267} size={21} weight={620} center>Текст для команды</Label>
     </Fade>
   </g>;
 }
@@ -228,14 +223,12 @@ function createArtist(frame){
     paths.rim.node.setAttribute('d','M'+a+' 52V1296Q'+a+' 1339 '+(a+45)+' 1339H'+(b-45)+'Q'+b+' 1339 '+b+' 1296V52');
     if(!frame.dataset.ink)frame.dataset.ink='waiting';
     kx=sheet.offsetWidth/width;ky=sheet.offsetHeight/H;
-    const pin=sheet.querySelector('.source-pin');
+    const doc=sheet.querySelector('iframe')?.contentDocument;
+    const pin=doc && [...doc.querySelectorAll('.taskLine .jump')].find(el=>el.textContent==='04:53');
     if(pin && kx && ky){
-      // Use untransformed offsets. The page can be mid-tilt as the pen enters.
-      let x=-10,y=-9;
-      for(let node=pin;node&&node!==sheet;node=node.offsetParent){
-        x+=node.offsetLeft;y+=node.offsetTop;
-      }
-      const dx=(pin.offsetWidth+20)/145,dy=(pin.offsetHeight+18)/99;
+      const box=pin.getBoundingClientRect();
+      const x=box.x-10,y=box.y-9;
+      const dx=(box.width+20)/145,dy=(box.height+18)/99;
       ring.setAttribute('d',mark.replace(/(\d+) (\d+)/g,(_,a,b)=>
         (left+(x+(a-1360)*dx)/kx)+' '+((y+(b-732)*dy)/ky)));
     }
@@ -330,6 +323,7 @@ export function studioScene(root){
   root.addEventListener('wheel',quickFinish,{passive:true});
   function quickFinish(e){if(frame.contains(e.target)&&t>3250)finish()}
   root.addEventListener('focusin',finish);
+  root.addEventListener('recap-ready',artist.fit);
   return {
     measure(){
       const height=panel.offsetHeight;
@@ -369,6 +363,7 @@ export function studioScene(root){
       root.removeEventListener('pointerdown',finish,true);
       root.removeEventListener('wheel',quickFinish);
       root.removeEventListener('focusin',finish);
+      root.removeEventListener('recap-ready',artist.fit);
     }
   };
 }

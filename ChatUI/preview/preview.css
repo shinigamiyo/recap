@@ -39,3 +39,83 @@
 .sampleNotice {position:fixed;z-index:200;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--page);border-radius:14px;padding:12px 20px;box-shadow:0 4px 18px #13152225;font:500 13px/1.4 Inter,-apple-system,sans-serif;text-align:center;pointer-events:none}
 .manualCopy {position:fixed;width:1px;height:1px;left:-1000px}
 @media (prefers-reduced-motion:no-preference){.exampleSheet[open]{animation:showPane .14s ease-out}}
+
+/* Dimensions and typography follow AgendaPanel. Stack on a narrow phone. */
+dialog.ag {
+  width:min(806px,96vw);height:min(522px,95vh);padding:0;border:0;border-radius:17px;
+  color:var(--ink);font:13px/1.26 -apple-system,BlinkMacSystemFont,Inter,sans-serif;
+  --ag-blue:#215ee8;--ag-rail:#f6f8fc;--ag-soft:#eaf1ff;--ag-ink:var(--ag-blue);
+  --ag-gap:24px;--ag-height:34px;max-width:96vw;max-height:95vh;
+}
+body.dark dialog.ag{--ag-rail:#111215;--ag-soft:#19305a;--ag-ink:#92bbff}
+.ag[open]{display:grid;grid-template-columns:288px minmax(0,1fr)}
+.ag::backdrop{background:#121b2c2d;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ag :is(.ag-top,.ag-month,.ag-header,.ag-row,.ag-key,.ag-manage,h3){display:flex;align-items:center}
+.ag b,.ag h3{font-weight:620;letter-spacing:-.03em}
+.ag button{padding:0;margin:0;font:inherit;letter-spacing:inherit;justify-content:center}
+.ag .ag-icon,.ag .ag-icon svg{width:17px;height:17px;color:inherit;flex:none}
+.ag small{display:block;color:var(--quiet);font-size:12px;font-weight:400;letter-spacing:-.01em;margin-top:3px}
+.ag-left{padding:25px 25px 16px;display:flex;flex-direction:column;background:var(--ag-rail);box-shadow:1px 0 var(--line)}
+.ag-top{font-size:19px;gap:9px;padding-inline:2px;margin-bottom:32px}
+.ag-top>i{color:var(--ag-ink)}
+.ag .ag-today{margin-left:auto;font-size:12px;font-weight:500;min-height:30px;background:var(--page);border:1px solid var(--line);padding-inline:12px}
+.ag-month{padding-left:5px;font-size:16px;margin-bottom:14px}
+.ag .ag-month button{width:28px;height:29px}
+.ag .ag-month svg{width:14px;height:14px;stroke-width:2.5}
+.ag-month b{margin-right:auto}
+.ag-grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:1px;justify-items:center;align-items:center;font-variant-numeric:tabular-nums}
+.ag-grid>span{display:grid;place-items:center;height:28px;font-size:11.5px;font-weight:500;color:var(--quiet)}
+.ag .ag-day{position:relative;font-size:13.5px;height:var(--ag-height);width:var(--ag-height);border-radius:100%}
+.ag .ag-day:nth-child(7n),.ag .ag-day:nth-child(7n-1){color:var(--quiet)}
+.ag .ag-day.outside{opacity:.34}
+.ag button.ag-day[aria-current]{box-shadow:inset 0 0 0 1px var(--ag-ink);color:var(--ag-ink);font-weight:600}
+.ag button.ag-day[aria-pressed=true]{color:white;background:var(--ag-blue);box-shadow:inset 0 0 0 1px var(--ag-rail);font-weight:600}
+.ag .ag-day.marked:after,.ag-key:before{content:"";width:4px;height:4px;border-radius:50%;background:var(--ag-ink)}
+.ag .ag-day.marked:after{position:absolute;bottom:3px}
+.ag .ag-day[aria-pressed=true]:after{background:white}
+.ag-key{margin:14px 0 6px 14px;gap:7px;color:var(--quiet);font-size:12px}
+.ag .ag-manage{margin-top:auto;min-height:61px;padding:10px 6px 0;border-radius:0;border-top:1px solid var(--line);gap:10px;font-size:13.5px;font-weight:500}
+.ag-manage>span,.ag-title{margin-right:auto}
+.ag-manage i:first-child,.ag-row i:first-of-type,.ag-empty i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--ag-soft);color:var(--ag-ink)}
+.ag-manage i:last-child,.ag-row i:last-child{color:var(--quiet)}
+.ag-right{padding:24px 26px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.ag .ag-header{justify-content:space-between;align-items:start;gap:10px;margin-bottom:var(--ag-gap)}
+.ag .ag-header h2{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.035em;margin-right:auto}
+.ag .ag-header h2 small{font-size:14px}
+.ag .ag-back{height:30px;width:30px;font-size:18px}
+.ag .ag-close,.ag-action{padding:0 14px;min-height:32px;border-radius:10px;background:var(--ag-soft);color:var(--ag-ink);font-weight:500}
+.ag-list{flex:1;overflow:auto;scrollbar-width:thin}
+.ag-group+.ag-group{margin-top:22px}
+.ag-group h3{font-size:16px;margin:0 0 7px;gap:8px}
+.ag-group h3 small{border-radius:12px;background:var(--soft);padding:2px 7px;margin:0}
+.ag .ag-row{width:100%;min-height:66px;gap:12px;padding:0 10px 0 3px;position:relative}
+.ag-entry{display:flex;align-items:center;position:relative}
+.ag-entry .ag-row{min-width:0;flex:1}
+.ag-entry .ag-join{flex:none;width:28px;height:32px}
+.ag-entry .ag-join svg{width:14px;height:14px}
+.ag-entry+.ag-entry:before{content:"";position:absolute;left:64px;right:0;height:1px;top:0;background:var(--line)}
+.ag .ag-row time{width:48px;color:inherit;font-weight:520;font-size:13.5px;font-variant-numeric:tabular-nums}
+.ag-title{min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-title small{font-size:12.5px}
+.ag-action{flex:none;padding:7px 10px;font-size:12px;min-height:29px}
+.ag-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px;height:90%;font-size:17px;text-align:center}
+.ag-empty i{width:60px;height:60px;border-radius:50%}
+.ag-empty i svg{width:30px;height:30px}
+@media(max-width:770px){
+  .ag[open]{grid-template-columns:1fr;height:min(800px,97vh);overflow:auto;grid-template-rows:auto minmax(204px,1fr);--ag-height:28px;--ag-gap:10px}
+  .ag-left{padding:14px 16px 6px}
+  .ag-top,.ag-month{margin-bottom:4px}
+  .ag-key{display:none!important}
+  .ag .ag-manage{min-height:38px;padding:4px 6px 0;margin-top:5px}
+  .ag .ag-manage small{display:inline;margin-left:10px}
+  .ag .ag-right{padding:14px 16px}
+  .ag .ag-header h2{font-size:20px}
+  .ag .ag-header h2 small{font-size:12px}
+  .ag .ag-row{min-height:54px;padding-inline:1px;gap:6px}
+  .ag .ag-row time{width:40px;font-size:12px}
+  .ag-entry .ag-join,.ag-row i,.ag-today{display:none!important}
+  .ag .ag-action{font-size:11px;padding-inline:6px}
+  .ag .ag-close{position:absolute;top:12px;right:12px}
+  .ag-title{font-size:13px;white-space:normal}
+  .ag-top{padding-right:84px}
+}

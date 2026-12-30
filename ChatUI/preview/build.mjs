@@ -13,15 +13,15 @@ const bundle=readFileSync(source,"utf8");
 if(bundle.split(native).length!==2)throw Error("Check preview bridge and rebuild.");
 const nonce=randomBytes(16).toString("base64");
 mkdirSync(out,{recursive:true});
-const sample=join(here,"note.m4a");
+const sample=join(out,"letter-demo-denis.m4a");
 if(!existsSync(sample)) {
   const temp=join(root,"out/media/note.aiff");
   mkdirSync(dirname(temp),{recursive:true});
-  execFileSync("say",["-v","Milena","-r","170","-o",temp,"Идея для первого письма. Объяснить, где найти договор, как сверить данные и куда написать, если в них ошибка. Пока банк проверяет оплату, уберём из письма кнопку с тарифами. В четверг покажу новый текст Анне."]);
+  execFileSync("say",["-v","Milena","-r","170","-o",temp,"Идея для первого письма. Объяснить, где найти договор, как сверить данные и куда написать, если в них ошибка. Пока банк проверяет оплату, уберём из письма кнопку с тарифами. В четверг покажу новый текст Денису."]);
   execFileSync("afconvert",["-f","m4af","-d","aac","-b","48000",temp,sample]);
 }
-const data="const voiceSample='data:audio/mp4;base64,"+readFileSync(sample).toString("base64")+"';\n";
-const offline="(()=>{\n"+data+["examples.js","bridge.js","sheets.js"].map(read).join("\n")+"\n})();\n";
+const data="const sampleCall="+read("launch.json")+";\nconst voiceSample='data:audio/mp4;base64,"+readFileSync(sample).toString("base64")+"';\n";
+const offline="(()=>{\n"+data+["examples.js","bridge.js","sheets.js","agenda.js"].map(read).join("\n")+"\n})();\n";
 const wrap=code=>'<script nonce="'+nonce+'">'+code.replace(/<\/script/gi,"<\\/script")+"</script>";
 const licenseFiles=["ChatUI/studio/fonts/LICENSE","Sources/Shini/Web/chat-licenses.md","Sources/Shini/Lucide/LICENSE"];
 const credits=licenseFiles.map(p=>readFileSync(join(root,p),"utf8")).join("\n").replaceAll("--","- -");

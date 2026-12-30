@@ -44,7 +44,7 @@ export default function SegmentedTools({
   onChange?: (value: string) => void;
 }) {
   const [local, set] = useState(defaultValue);
-  const chosen = options.find((o) => o.id === (value ?? local)) ?? options[0];
+  const chosen = options.find((o) => o.id === (value ?? local)) ?? (value === undefined ? options[0] : undefined);
   const group = useRef<HTMLDivElement>(null);
   function select(id: string) {
     if (value === undefined) set(id);
@@ -70,7 +70,7 @@ export default function SegmentedTools({
                 aria-label={label}
                 title={label}
                 aria-checked={id === chosen?.id}
-                tabIndex={id === chosen?.id ? 0 : -1}
+                tabIndex={id === (chosen ?? options[0]).id ? 0 : -1}
                 onClick={() => select(id)}
                 onKeyDown={(e) => {
                   const dir =

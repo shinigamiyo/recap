@@ -200,6 +200,7 @@ function receive({action:a,value:v=""}){
     default:return notice("Эта функция доступна в полной версии Recap.");
   }
   renderDesk();
+  if(a==="teamDone")window.onSampleTasks?.();
 }
 systemTheme.addEventListener("change",()=>{if(settings.theme==="Как на Mac")renderDesk()});
 window.addEventListener("keydown",event=>{

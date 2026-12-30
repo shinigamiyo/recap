@@ -82,7 +82,7 @@ def check():
     assert image in (repo / "README.md").read_text() and image in (repo / "docs/release.md").read_text()
     page.assets.update(re.findall(r"url\(/([^)]+)\)", css))
     page.assets.update(re.findall(r'"/([a-z0-9/-]+\.(?:png|svg|jpe?g|webp))"', js))
-    expected = page.assets | set(licenses) | {"index.html", "cover.png"}
+    expected = page.assets | set(licenses) | {"index.html", "cover.png", "workspace.js"}
     actual = {f.relative_to(root).as_posix() for f in root.rglob("*") if f.is_file() and f.name != ".DS_Store"}
     assert actual == expected, actual ^ expected
     assert struct.unpack(">2I", (root / "cover.png").read_bytes()[16:24]) == (1296, 864)
@@ -91,6 +91,11 @@ def check():
     assert "prefers-reduced-motion" in css and "prefers-reduced-motion" in js
     subprocess.run(["node", "--check", str(bundle)], check=True)
     subprocess.run(["node", "--check", str(root / "theme.js")], check=True)
+    workspace = (root / "workspace.js").read_text()
+    native = (repo / "Sources/Shini/Web/chat.js").read_text()
+    assert native.replace("window.webkit.messageHandlers.chat.postMessage", "window.shiniPreviewBridge") in workspace
+    assert not re.search("Анн[ауеы]", workspace + html + js)
+    subprocess.run(["node", "--check", str(root / "workspace.js")], check=True)
     print("OK", version, "download, app artwork, 5 FAQ, links, motion, scripts and", len(expected), "public files")
 
 
@@ -106,6 +111,7 @@ def package(output):
     doc = doc.replace(f'<link rel="stylesheet" crossorigin href="/assets/{style.name}">', '<style>' + css + '</style>')
     doc = doc.replace(f'<script type="module" crossorigin src="/assets/{bundle.name}"></script>',
                       '<script type="module">' + js.replace('</script', r'<\/script') + '</script>')
+    doc = doc.replace("/workspace.js", "data:text/javascript;base64," + b64encode((root / "workspace.js").read_bytes()).decode())
     for path in root.rglob("*"):
         if path.suffix in {".png", ".jpg", ".svg", ".webp", ".woff2"} and path.name != "cover.png":
             doc = doc.replace("/" + path.relative_to(root).as_posix(), embed(path))

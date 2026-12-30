@@ -1,0 +1,46 @@
+@media(max-width:740px){
+  .studio{--pad:15px!important}
+  .studio .canvas{min-width:0;margin:0;border-radius:0}
+  .studio .today,.studio .archive,.studio .paper{max-width:100%;min-width:0}
+  .studio .archive-top,.studio .dayHeading,.studio .docTabs,.studio .docTop,.studio .queueTools,.studio .archive-tools{flex-wrap:wrap}
+  .studio .headline .title,.studio h1{font-size:23px}
+  .studio .reviewEnd>span,.studio .docTabs>.pill,.studio .date .speakerSet{display:none}
+  .studio .archive .archive-folders,.studio .archive .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .studio .taskLine{grid-template-columns:24px minmax(0,1fr) 24px auto;grid-template-rows:auto auto;gap:4px 8px;padding:12px 0}
+  .studio .taskText{grid-column:2/-1;grid-row:1}
+  .studio .taskOwner{grid-column:2;grid-row:2}
+  .studio .taskDue{grid-column:2;grid-row:3}
+  .studio .taskLine .icon{grid-column:3;grid-row:2}
+  .studio .taskLine .jump{grid-column:4;grid-row:2}
+  .studio .paper .date{flex-wrap:wrap}
+  .studio .assistantPane{width:100%;max-width:100%}
+  .studio .canvas>.unfold{top:12px;left:11px}
+  .studio .dayHeading>div:first-child,.studio .archive:not(.in-project) h1,.studio .archive-back,.studio .docTop>.crumb{padding-left:36px}
+  .studio .archive-top h1,.studio .dayHeading h1,.studio .queue h1{font-size:23px;letter-spacing:-.05em}
+  .studio .archive .archive-top,.studio .dayHeading,.studio .docTop{gap:10px}
+  .studio .archive .archive-top h1,.studio .dayHeading>div:first-child{flex:1 0 100%;width:100%;min-height:32px}
+  .studio .archive .archive-top{justify-content:flex-start}
+  .studio .archive .archive-top button,.studio .dayHeading button{padding-inline:10px;font-size:13px}
+  .studio .archive .archive-back{margin-left:28px;padding-left:8px}
+  .studio .rowHead h2{font-size:17px}
+  .studio .recentRow .recentStatus,.studio .calendarRow .length{display:none}
+  .studio .today .rowHead{gap:4px}
+  .studio .docTop{padding-left:32px}
+  .studio .docTop>.crumb{padding:0}
+  .studio .docTop>.askShini{font-size:12px;padding:5px 9px}
+  .studio .today .eventName{white-space:normal;overflow-wrap:normal}
+  .studio .archive .archive-tools .search{flex:1 0 100%;max-width:100%}
+  .studio .archive .archive-label{margin-top:20px}
+  .studio .archive .archive-tools{justify-content:start;gap:7px}
+  .studio .archive .archive-name b{white-space:normal}
+  .studio .queueTools input{width:100%}
+  .studio .archive-grid .archive-row{min-width:0}
+}
+@media(max-width:404px){
+  .studio .today .rowHead h2{font-size:15px}
+  .studio .rowHead button{padding:4px 0;font-size:11px}
+  .studio .calendarRow{gap:8px}
+  .studio .archive .archive-top button,.studio .dayHeading button{padding-inline:7px;font-size:12px}
+  .studio .docTop .crumb{max-width:100%}
+  .studio .archive .archive-grid{grid-template-columns:1fr}
+}

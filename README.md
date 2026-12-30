@@ -1,6 +1,6 @@
 # Recap для Mac
 
-[Посмотреть на сайте](https://shini-mac.vercel.app/) · [Пример встречи](https://shini-mac.vercel.app/#demo) · [Интерфейс и панель записи](https://bolshakov-ai.vercel.app/cases/shini-mac#principles)
+[Посмотреть на сайте](https://shini-mac.vercel.app/) · [Календарь, проекты и пример встречи](https://shini-mac.vercel.app/#inside) · [Интерфейс и панель записи](https://bolshakov-ai.vercel.app/cases/shini-mac#principles)
 
 Записывайте созвоны на Mac, находите нужные реплики и собирайте решения и задачи со ссылками на разговор. Для работы на устройстве аккаунт не нужен.
 
@@ -22,7 +22,7 @@ Recap продолжает Shini Light Studio 0.8.0. Перед обновлен
 
 ![Панель записи Recap в режиме пробы](docs/images/recap-island.png)
 
-![Тёмная тема. Переход от ответа к реплике на 04:53](docs/images/recap-sources.png)
+![Переход от ответа к реплике на 04:53](docs/images/recap-sources.png)
 
 ## Перед первой встречей
 

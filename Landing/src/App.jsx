@@ -89,7 +89,7 @@ export default function App() {
     <main>
       <LinkHero {...props} download={download} theme={theme}/>
       <FeatureCall {...props} {...live}/>
-      <StudioTour {...live}/>
+      <StudioTour done={done} setDone={setDone}/>
       <RecordingPanel/>
       <section className="faq" id="faq">
         <h2>Частые вопросы</h2>

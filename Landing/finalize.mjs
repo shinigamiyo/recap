@@ -4,7 +4,7 @@ const entry = readdirSync('.server').find(f=>/^ssr\.[cm]?js$/.test(f));
 const {render} = await import('./.server/'+entry);
 const skeleton = readFileSync('dist/index.html','utf8');
 const view=render();
-for (const term of ['id="inside"', 'id="demo"', 'id="faq"', 'ink-stage', 'Запуск личного кабинета', 'Пример встречи', 'Илья', 'Денис', 'Марк', '04:53', 'source-pin', 'Внутри Recap']) {
+for (const term of ['id="inside"', 'id="demo"', 'id="faq"', 'ink-stage', 'Запуск личного кабинета', 'Пример встречи', 'Илья', 'Денис', 'Марк', '04:53', 'tour-workspace', 'Внутри Recap']) {
   assert.ok(view.includes(term),'Not found: '+term);
 }
 for (const [,anchor] of view.matchAll(/href="#([^"]+)"/g)) assert.ok(view.includes('id="'+anchor+'"'),'Missing '+anchor);

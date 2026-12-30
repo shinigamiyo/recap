@@ -64,7 +64,7 @@ function demoPanel(){
   for(const [name,info] of [
     ["Новая запись","Выберите созвон или разговор в комнате. Попробуйте поставить метку и завершить пример."],
     ["Запуск личного кабинета","Нажмите на время задачи или спросите Recap, когда подключат оплату. Ответы составлены по репликам примера."],
-    ["Идея для первого письма","В этой встрече есть короткое аудио с синтезированной речью. Его можно прослушать."],
+    ["Идея для первого письма",voiceSample?"В этой встрече есть короткое аудио с синтезированной речью. Его можно прослушать.":"Откройте заметку, чтобы прочитать расшифровку и отметить задачу."],
     ["Проверка итогов","Личные заметки не входят в текст для команды. Ничего не отправляется автоматически."]]){
     const row=node("div","sampleDetails");row.append(node("b","",name),node("p","",info));s.content.append(row);
   }
@@ -74,16 +74,6 @@ function demoPanel(){
     document.querySelector(".navRail nav button")?.click();s.close();renderDesk();
   },"sampleSecondary"));
   s.actions.append(button("Восстановить пример",()=>{s.close();restoreExample()},"samplePrimary"));
-}
-function calendarPanel(){
-  const s=nativeSheet("Календари","Отметьте, какие встречи показывать сегодня. В примере используются только демоданные.");
-  const boxes=[];
-  for(const event of events){
-    const row=node("label","sampleCalendar");const check=node("input");check.type="checkbox";
-    check.checked=calendars.has(event.calendar);check.value=event.calendar;boxes.push(check);
-    const text=node("div");text.append(node("b","",event.calendar),node("small","",timeOf(event.from)+" · "+event.title));row.append(check,text);s.content.append(row);
-  }
-  s.save("Сохранить",()=>{calendars.clear();boxes.filter(b=>b.checked).forEach(b=>calendars.add(b.value));calendarReady=!!calendars.size;renderDesk()});
 }
 const currentFolder=()=>project;
 function setupRecording(event){
@@ -172,6 +162,7 @@ function decisionsPanel(m) {
   s.save("Готово",()=>true,"samplePrimary","");
 }
 function importPanel(){
+  if(!voiceSample)return showText("Импорт записи","В демо можно изучить готовые примеры. Для расшифровки собственного файла откройте Recap на Mac и нажмите «Импорт».",false);
   const s=nativeSheet("Импорт записи","Попробуйте на готовом примере или откройте аудиофайл для прослушивания. Он останется в этом окне, без загрузки в сеть и распознавания.");
   const sample=button("",()=>{
     const m=note();m.title="Письмо клиентам · Пример";m.created=demoTime;m.date=longDate(demoTime);
