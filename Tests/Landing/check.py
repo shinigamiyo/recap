@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 repo = Path(__file__).resolve().parents[2]
 root = repo / "Landing" / "dist"
-production = "https://shini-mac.vercel.app/"
+production = "https://recap-mac.vercel.app/"
 repository = "https://github.com/shinigamiyo/recap"
 version = (repo / "Packaging/Studio.version").read_text().strip()
 if not (root / "index.html").is_file():

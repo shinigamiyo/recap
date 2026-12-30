@@ -1,6 +1,6 @@
 # Recap для Mac
 
-[Посмотреть на сайте](https://shini-mac.vercel.app/) · [Календарь, проекты и пример встречи](https://shini-mac.vercel.app/#inside) · [Интерфейс и панель записи](https://bolshakov-ai.vercel.app/cases/shini-mac#principles)
+[Посмотреть на сайте](https://recap-mac.vercel.app/) · [Календарь, проекты и пример встречи](https://recap-mac.vercel.app/#inside) · [Интерфейс и панель записи](https://bolshakov-ai.vercel.app/cases/shini-mac#principles)
 
 Записывайте созвоны на Mac, находите нужные реплики и собирайте решения и задачи со ссылками на разговор. Для работы на устройстве аккаунт не нужен.
 
@@ -65,7 +65,7 @@ python3 Tests/Release/check.py "out/build.noindex/studio/Recap.app"
 <a id="demo"></a>
 ## Демо без записи
 
-[Пример приложения](ChatUI/preview/README.md) использует интерфейс Recap и вымышленные встречи. Для него нужны зависимости ChatUI и голос Milena в macOS. На [сайте Recap](https://shini-mac.vercel.app/#inside) можно посмотреть интерактивный пример без установки. Для локальной проверки [сайта](Landing) используйте Python 3 и Node.js 22.12+.
+[Пример приложения](ChatUI/preview/README.md) использует интерфейс Recap и вымышленные встречи. Для него нужны зависимости ChatUI и голос Milena в macOS. На [сайте Recap](https://recap-mac.vercel.app/#inside) можно посмотреть интерактивный пример без установки. Для локальной проверки [сайта](Landing) используйте Python 3 и Node.js 22.12+.
 
 ```sh
 (cd Landing && npm ci --ignore-scripts && npm run build)
